@@ -1,14 +1,6 @@
 # Dependencies
 node_modules/
 
-# Environment variables
-src/config/.env
-.env
-
-# Database
-src/monitores.db
-*.db
-
 # IDE
 .vscode/
 .idea/
@@ -33,8 +25,4 @@ build/
 tmp/
 temp/
 
-# Docker
-backups/
-*.tar.gz
-docker-compose.override.yml
-data/
+
