@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar Monitor - Control de Monitores</title>
+    <link rel="icon" type="image/jpeg" href="icon.jpeg">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-logo">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>
+                <h2>Monitores</h2>
+            </div>
+
+            <button class="btn-collapse-sidebar" id="btnCollapseSidebar" title="Contraer menú" onclick="toggleSidebar()">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
+                </svg>
+            </button>
+
+            <ul class="nav-menu">
+                <li id="menuPerfil">
+                    <a href="perfil.html">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                        <span>Mi Perfil</span>
+                    </a>
+                </li>
+                <li id="menuInicio">
+                    <a href="dashboard.html">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                        </svg>
+                        <span>Inicio</span>
+                    </a>
+                </li>
+                <li id="menuRegistrarMonitor">
+                    <a href="registro.html" class="active">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+                        </svg>
+                        <span>Registrar Monitor</span>
+                    </a>
+                </li>
+                <li id="menuEstudiantes">
+                    <a href="estudiantes.html">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                        <span>Estudiantes</span>
+                    </a>
+                </li>
+                <li id="menuIngreso">
+                    <a href="ingreso-laboratorio.html">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        <span>Ingreso a Laboratorio</span>
+                    </a>
+                </li>
+                <li id="menuHorario">
+                    <a href="horario-laboratorios.html">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        <span>Asignación de Laboratorios</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <button id="logoutBtn" class="btn-logout">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="20" height="20">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                    </svg>
+                    <span>Cerrar Sesión</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="header">
+                <div>
+                    <button id="menuToggle" class="menu-toggle">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="24" height="24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                    <h1>Registrar Monitor</h1>
+                    <p>Complete el formulario para registrar un nuevo monitor</p>
+                </div>
+                <a href="dashboard.html" class="btn btn-secondary">
+                    Volver al Dashboard
+                </a>
+            </div>
+
+            <div class="form-container">
+                <div class="form-card">
+                    <h2>Información del Monitor</h2>
+
+                    <div id="successMessage" class="alert alert-success hidden">
+                        Monitor registrado correctamente
+                    </div>
+
+                    <div id="errorMessage" class="alert alert-error hidden">
+                    </div>
+
+                    <form id="registroForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="nombre">Nombre Completo</label>
+                                <input type="text" id="nombre" name="nombre" placeholder="Ej: Juan Pérez García" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="cedula">Cédula de Identidad</label>
+                                <input type="text" id="cedula" name="cedula" placeholder="Ej: 12345678" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="telefono">Teléfono</label>
+                                <input type="tel" id="telefono" name="telefono" placeholder="Ej: 300 123 4567" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="correo">Correo Electrónico</label>
+                                <input type="email" id="correo" name="correo" placeholder="Ej: juan@correo.com" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row triple">
+                            <div class="form-group">
+                                <label for="periodo">Período Académico</label>
+                                <select id="periodo" name="periodo" required>
+                                    <option value="2026-1">2026-1</option>
+                                    <option value="2026-2">2026-2</option>
+                                    <option value="2027-1">2027-1</option>
+                                    <option value="2027-2">2027-2</option>
+                                    <option value="2028-1">2028-1</option>
+                                    <option value="2028-2">2028-2</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="horasRequeridas">Horas Requeridas</label>
+                                <input type="number" id="horasRequeridas" name="horasRequeridas" placeholder="Ej: 80" min="0" step="0.5" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label>Horario Asignado</label>
+                            
+                            <div class="horario-section">
+                                <div class="horario-grupo">
+                                    <div class="horario-header">
+                                        <label class="checkbox-label">
+                                        <input type="checkbox" id="lbHabilitado" checked>
+                                            <span class="checkmark"></span>
+                                            <span>Lunes a Viernes</span>
+                                        </label>
+                                        <span class="horas-trabajadas" id="lbHoras">5 horas</span>
+                                    </div>
+                                    <div class="horario-inputs">
+                                        <input type="time" id="lbEntrada" class="time-input" value="07:00">
+                                        <span>a</span>
+                                        <input type="time" id="lbSalida" class="time-input" value="12:00">
+                                    </div>
+                                </div>
+
+                                <div class="horario-grupo">
+                                    <div class="horario-header">
+                                        <label class="checkbox-label">
+                                        <input type="checkbox" id="saHabilitado">
+                                            <span class="checkmark"></span>
+                                            <span>Sábado</span>
+                                        </label>
+                                        <span class="horas-trabajadas" id="saHoras">0 horas</span>
+                                    </div>
+                                    <div class="horario-inputs">
+                                        <input type="time" id="saEntrada" class="time-input" value="08:00">
+                                        <span>a</span>
+                                        <input type="time" id="saSalida" class="time-input" value="12:00">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <input type="hidden" id="horario" name="horario">
+                        </div>
+
+                        <div class="btn-group">
+                            <button type="submit" class="btn btn-primary">
+                                Guardar Monitor
+                            </button>
+                            <button type="reset" class="btn btn-secondary">
+                                Limpiar Formulario
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+<script src="js/auth.js"></script>
+    <script src="js/registros.js"></script>
+    <script>
+        // Mostrar opción de Estudiantes para admin
+        document.addEventListener('DOMContentLoaded', function() {
+            const session = getSession();
+            if (session && session.rol === 'admin') {
+                const menuEstudiantes = document.getElementById('menuEstudiantes');
+                if (menuEstudiantes) {
+                    menuEstudiantes.style.display = 'block';
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asignación de Laboratorios - Control de Monitores</title>
+    <link rel="icon" type="image/jpeg" href="icon.jpeg">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="icon" type="image/jpeg" href="icon.jpeg">
+    <link rel="stylesheet" href="css/horario-laboratorios.css">
+    <style>
+        .leyenda-labs { cursor: default; }
+        .leyenda-item { cursor: pointer; padding: 4px 6px; border-radius: 6px; }
+        .leyenda-item.active { background: #e0f2fe; border: 1px solid #3b82f6; }
+        .user-is-monitor .delete-btn { display: none !important; }
+        .user-is-monitor .edit-btn { display: none !important; }
+        .user-is-monitor .toggle { opacity: 0.7; cursor: not-allowed; }
+        .user-is-monitor .toggle input { pointer-events: none; }
+    </style>
+    <style id="themeOverrides"></style>
+    <style>
+        /* Toggle switch */
+        .toggle { display:inline-flex; align-items:center; gap:10px; user-select:none; }
+        .toggle input { display:none; }
+        .toggle .slider { position:relative; width:44px; height:24px; background:#e5e7eb; border-radius:999px; transition:background .2s; box-shadow: inset 0 0 0 1px #d1d5db; }
+        .toggle .slider::after { content:""; position:absolute; top:3px; left:3px; width:18px; height:18px; background:#fff; border-radius:50%; transition: left .2s; box-shadow:0 1px 3px rgba(0,0,0,.2); }
+        .toggle input:checked + .slider { background:#22c55e; }
+        .toggle input:checked + .slider::after { left:23px; }
+        .toggle .label { font-weight:600; color:#111827; font-size:.9rem; }
+    </style>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-logo">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>
+                <h2>Monitores</h2>
+            </div>
+
+            <button class="btn-collapse-sidebar" id="btnCollapseSidebar" title="Contraer menú" onclick="toggleSidebar()">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
+                </svg>
+            </button>
+
+            <ul class="nav-menu">
+                <li id="menuPerfil">
+                    <a href="perfil.html">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                        <span>Mi Perfil</span>
+                    </a>
+                </li>
+                <li id="menuInicio">
+                    <a href="dashboard.html">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                        </svg>
+                        <span>Inicio</span>
+                    </a>
+                </li>
+                <li id="menuRegistrarMonitor">
+                    <a href="registro.html">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+                        </svg>
+                        <span>Registrar Monitor</span>
+                    </a>
+                </li>
+                <li id="menuEstudiantes">
+                    <a href="estudiantes.html">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                        <span>Estudiantes</span>
+                    </a>
+                </li>
+                <li id="menuIngreso">
+                    <a href="ingreso-laboratorio.html">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        <span>Ingreso a Laboratorio</span>
+                    </a>
+                </li>
+                <li id="menuHorario">
+                    <a href="horario-laboratorios.html" class="active">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        <span>Asignación de Laboratorios</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <button id="logoutBtn" class="btn-logout">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="20" height="20">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                    </svg>
+                    <span>Cerrar Sesión</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="header">
+                <div>
+                    <button id="menuToggle" class="menu-toggle">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="24" height="24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                    <h1>📅 Asignación de Laboratorios</h1>
+                    <p>Calendario semanal de clases en laboratorios</p>
+                </div>
+                <div style="display:flex; align-items:center; gap:14px;">
+                    <label class="toggle" title="Activar para asignar tocando una celda">
+                        <input type="checkbox" id="toggleAsignacion">
+                        <span class="slider"></span>
+                        <span class="label">Activar Asignación</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="horario-container">
+                <!-- Leyenda de laboratorios -->
+                <div class="leyenda-labs">
+                    <div class="leyenda-item" data-lab="LABORATORIO N°01"><div class="leyenda-color" style="background: #3b82f6;"></div> LAB 1</div>
+                    <div class="leyenda-item" data-lab="LABORATORIO N°02"><div class="leyenda-color" style="background: #10b981;"></div> LAB 2</div>
+                    <div class="leyenda-item" data-lab="LABORATORIO N°03"><div class="leyenda-color" style="background: #f59e0b;"></div> LAB 3</div>
+                    <div class="leyenda-item" data-lab="LABORATORIO N°04"><div class="leyenda-color" style="background: #ef4444;"></div> LAB 4</div>
+                    <div class="leyenda-item" data-lab="LABORATORIO N°05"><div class="leyenda-color" style="background: #8b5cf6;"></div> LAB 5</div>
+                    <div class="leyenda-item" data-lab="LABORATORIO N°06"><div class="leyenda-color" style="background: #ec4899;"></div> LAB 6</div>
+                    <div class="leyenda-item" data-lab="LABORATORIO N°07"><div class="leyenda-color" style="background: #06b6d4;"></div> LAB 7</div>
+                    <div class="leyenda-item" data-lab="LABORATORIO N°08"><div class="leyenda-color" style="background: #84cc16;"></div> LAB 8</div>
+                </div>
+
+                <div class="calendario-wrapper">
+                    <table class="calendario" id="calendarioTable">
+                        <thead>
+                            <tr>
+                                <th class="hora-col">Hora</th>
+                                <th>Lunes</th>
+                                <th>Martes</th>
+                                <th>Miércoles</th>
+                                <th>Jueves</th>
+                                <th>Viernes</th>
+                                <th>Sábado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="calendarioBody" onclick="handleClickCelda(event)">
+                            <!-- Generado dinámicamente -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal para agregar/editar horario -->
+    <div id="modalHorario" class="modal-horario hidden">
+        <div class="modal-content-horario">
+            <div class="modal-header-horario">
+                <h2 id="modalTitulo">Asignar Laboratorio</h2>
+                <button class="modal-close-horario" onclick="cerrarModalHorario()">&times;</button>
+            </div>
+            <form class="form-horario" id="formHorario" onsubmit="guardarHorario(event)">
+                <input type="hidden" id="horarioId">
+
+                <!-- Fila 1: Día + Laboratorio -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="diaSemana">Día de la semana</label>
+                        <select id="diaSemana" required>
+                            <option value="">-- Seleccionar --</option>
+                            <option value="Lunes">Lunes</option>
+                            <option value="Martes">Martes</option>
+                            <option value="Miércoles">Miércoles</option>
+                            <option value="Jueves">Jueves</option>
+                            <option value="Viernes">Viernes</option>
+                            <option value="Sábado">Sábado</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="laboratorio">Laboratorio</label>
+                        <select id="laboratorio" required>
+                            <option value="">-- Seleccionar --</option>
+                            <option value="LABORATORIO N°01">LABORATORIO N°01</option>
+                            <option value="LABORATORIO N°02">LABORATORIO N°02</option>
+                            <option value="LABORATORIO N°03">LABORATORIO N°03</option>
+                            <option value="LABORATORIO N°04">LABORATORIO N°04</option>
+                            <option value="LABORATORIO N°05">LABORATORIO N°05</option>
+                            <option value="LABORATORIO N°06">LABORATORIO N°06</option>
+                            <option value="LABORATORIO N°07">LABORATORIO N°07</option>
+                            <option value="LABORATORIO N°08">LABORATORIO N°08</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Toggle múltiples clases (debajo del día) -->
+                <div class="form-row" style="align-items:center; gap:20px; flex-wrap:wrap; margin-bottom:4px;">
+                    <label class="toggle" title="Registrar varias clases a la vez con datos distintos" style="margin:4px 0;">
+                        <input type="checkbox" id="multiplesClases" onchange="toggleMultiplesClases()">
+                        <span class="slider"></span>
+                        <span class="label">Múltiples clases</span>
+                    </label>
+                    <div id="grupoCantidadClases" style="display:none; align-items:center; gap:8px;">
+                        <label style="font-weight:600; font-size:0.9rem;">Cantidad:</label>
+                        <input type="number" id="cantidadClases" min="2" max="20" value="2"
+                            style="width:65px; padding:5px 8px; border:1px solid var(--border,#ddd); border-radius:6px; font-size:0.9rem;"
+                            oninput="generarFilasClases()">
+                    </div>
+                </div>
+
+                <!-- Horas (siempre visibles, compartidas) -->
+                <div class="form-row" id="horasCompartidas">
+                    <div class="form-group">
+                        <label for="horaInicio">Hora de inicio</label>
+                        <select id="horaInicio" required>
+                            <option value="">-- Seleccionar --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="horaFin">Hora de fin</label>
+                        <select id="horaFin" required>
+                            <option value="">-- Seleccionar --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Campos individuales (modo normal) -->
+                <div id="camposNormales">
+                    <div class="form-row">
+                        <div class="form-group full-width">
+                            <label for="docente">Docente</label>
+                            <input type="text" id="docente" placeholder="Nombre del docente" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group full-width">
+                            <label for="materia">Materia</label>
+                            <input type="text" id="materia" placeholder="Nombre de la materia" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group full-width">
+                            <label for="programaAcademico">Programa académico</label>
+                            <select id="programaAcademico" required>
+                                <option value="">-- Seleccionar --</option>
+                                <option value="ENFERMERIA">ENFERMERIA</option>
+                                <option value="INGENIERIA DE SISTEMAS">INGENIERIA DE SISTEMAS</option>
+                                <option value="INGENIERIA AMBIENTAL">INGENIERIA AMBIENTAL</option>
+                                <option value="INGENIERIA FINANCIERA">INGENIERIA FINANCIERA</option>
+                                <option value="INGENIERIA DE MANTENIMIENTO">INGENIERIA DE MANTENIMIENTO</option>
+                                <option value="DERECHO">DERECHO</option>
+                                <option value="PSICOLOGIA">PSICOLOGIA</option>
+                                <option value="INGENIERIA AGRICOLA">INGENIERIA AGRICOLA</option>
+                                <option value="INGENIERIA ELECTRONICA">INGENIERIA ELECTRONICA</option>
+                                <option value="ADMINISTRACION DE EMPRESAS">ADMINISTRACION DE EMPRESAS</option>
+                                <option value="CONTADURIA PUBLICA">CONTADURIA PUBLICA</option>
+                                <option value="LICENCIATURA EN EDUCACION INFANTIL">LICENCIATURA EN EDUCACION INFANTIL</option>
+                                <option value="CIENCIAS BASICAS">CIENCIAS BASICAS</option>
+                                <option value="IDIOMAS">IDIOMAS</option>
+                                <option value="INVESTIGACION">INVESTIGACION</option>
+                                <option value="PASA">PASA</option>
+                                <option value="OTROS">OTROS</option>
+                            </select>
+                        </div>
+                    </div>
+                    <!-- Toggle caso especial (solo en modo normal) -->
+                    <div class="form-row" style="align-items:center; gap:18px;">
+                        <label class="toggle" title="Activar para asignación en fechas específicas" style="margin:6px 0;">
+                            <input type="checkbox" id="casoEspecial">
+                            <span class="slider"></span>
+                            <span class="label">Caso especial</span>
+                        </label>
+                        <div class="form-group" id="grupoCantidadFechas" style="display:none;">
+                            <label for="cantidadFechas">Cantidad de fechas</label>
+                            <input type="number" id="cantidadFechas" min="1" max="30" value="1" style="width:80px;">
+                        </div>
+                    </div>
+                    <!-- Contenedor dinámico de fechas (caso especial) -->
+                    <div class="form-row" id="fechasContainer" style="display:none; flex-direction:column; gap:10px;">
+                        <label style="font-weight:600;">Seleccione las fechas:</label>
+                        <div id="fechasInputsContainer" style="display:flex; flex-wrap:wrap; gap:10px;"></div>
+                    </div>
+                </div>
+
+                <!-- Filas de múltiples clases (modo múltiple) -->
+                <div id="filasClasesContainer" style="display:none; flex-direction:column; gap:14px;"></div>
+
+                <div class="btn-group">
+                    <button type="button" class="btn-cancelar" onclick="cerrarModalHorario()">Cancelar</button>
+                    <button type="submit" class="btn-guardar">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script>
+        // Horarios predefinidos hasta las 11:00 PM (cada 30 min para selects)
+        const HORARIOS = [
+            '06:00', '07:00', '08:00', '09:00', '10:00', '11:00', '12:00', 
+            '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', 
+            '20:00', '21:00', '22:00', '23:00'
+        ];
+
+        // Opciones de hora cada 30 minutos para los selectores
+        const HORARIOS_SELECT = [
+            '06:00','06:30','07:00','07:30','08:00','08:30','09:00','09:30',
+            '10:00','10:30','11:00','11:30','12:00','12:30','13:00','13:30',
+            '14:00','14:30','15:00','15:30','16:00','16:30','17:00','17:30',
+            '18:00','18:30','19:00','19:30','20:00','20:30','21:00','21:30',
+            '22:00','22:30','23:00'
+        ];
+        
+        // Función para convertir formato 24h a AM/PM
+        function formatAMPM(hora24) {
+            if (!hora24) return '';
+            const [hours, minutes] = hora24.split(':');
+            let h = parseInt(hours, 10);
+            const ampm = h >= 12 ? 'PM' : 'AM';
+            h = h % 12;
+            h = h ? h : 12;
+            return `${h}:${minutes} ${ampm}`;
+        }
+        
+        // Función para convertir hora AM/PM a 24h
+        function parseAMPM(horaAMPM) {
+            if (!horaAMPM) return '';
+            const match = horaAMPM.match(/(\d+):(\d+)\s*(AM|PM)/i);
+            if (!match) return horaAMPM;
+            let h = parseInt(match[1], 10);
+            const m = match[2];
+            const ampm = match[3].toUpperCase();
+            if (ampm === 'PM' && h !== 12) h += 12;
+            if (ampm === 'AM' && h === 12) h = 0;
+            return `${h.toString().padStart(2, '0')}:${m}`;
+        }
+        
+        // Formatear fecha ISO (YYYY-MM-DD) a DD/MM/YYYY
+        function formatFechaISO(iso) {
+            if (!iso) return '';
+            const [y,m,d] = iso.split('-');
+            if (!y || !m || !d) return iso;
+            return `${d.padStart(2,'0')}/${m.padStart(2,'0')}/${y}`;
+        }
+        
+        const DIAS_SEMANA = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+        const LAB_COLORS = {
+            'LABORATORIO N°01': '#3b82f6',
+            'LABORATORIO N°02': '#10b981',
+            'LABORATORIO N°03': '#f59e0b',
+            'LABORATORIO N°04': '#ef4444',
+            'LABORATORIO N°05': '#8b5cf6',
+            'LABORATORIO N°06': '#ec4899',
+            'LABORATORIO N°07': '#06b6d4',
+            'LABORATORIO N°08': '#84cc16'
+        };
+
+        // Colores por programa académico (fondo de tarjeta)
+        const PROGRAM_COLORS = {
+            'ENFERMERIA': '#BCD8EC',
+            'INGENIERIA DE SISTEMAS': '#FFDAB4',
+            'INGENIERIA AMBIENTAL': '#D6E5BD',
+            'INGENIERIA FINANCIERA': '#DCCCEC',
+            'INGENIERIA DE MANTENIMIENTO': '#CDE9DC',
+            'DERECHO': '#F2F1ED',
+            'PSICOLOGIA': '#FFCBE1',
+            'INGENIERIA AGRICOLA': '#F2EBCC',
+            'INGENIERIA ELECTRONICA': '#C8CEEE',
+            'ADMINISTRACION DE EMPRESAS': '#FFDDD8',
+            'CONTADURIA PUBLICA': '#FCE0D2',
+            'LICENCIATURA EN EDUCACION INFANTIL': '#FFD8E7',
+            'CIENCIAS BASICAS': '#CED1F8',
+            'IDIOMAS': '#E7F1F9',
+            'INVESTIGACION': '#B9D9D5',
+            'PASA': '#D0D9E2',
+            'OTROS': '#DEB499'
+        };
+
+        function getContrastColor(hex){
+            // retorna '#111827' (casi negro) o '#ffffff' según luminancia
+            const h = hex.replace('#','');
+            const bigint = parseInt(h.length===3? h.split('').map(c=>c+c).join('') : h, 16);
+            const r = (bigint >> 16) & 255, g = (bigint >> 8) & 255, b = bigint & 255;
+            // luminancia relativa
+            const L = (0.2126*(r/255) + 0.7152*(g/255) + 0.0722*(b/255));
+            return L > 0.7 ? '#111827' : (L > 0.4 ? '#111827' : '#111827'); // fondos pastel: texto oscuro
+        }
+
+        // ==== Tema dinámico por laboratorio activo ====
+        function clamp(v, min, max){ return Math.min(max, Math.max(min, v)); }
+        function hexToRgb(hex){ hex = hex.replace('#',''); if(hex.length===3){ hex = hex.split('').map(c=>c+c).join(''); } const num = parseInt(hex,16); return {r:(num>>16)&255, g:(num>>8)&255, b:num&255}; }
+        function rgbToHex(r,g,b){ const toHex = (n)=> n.toString(16).padStart(2,'0'); return '#' + toHex(r) + toHex(g) + toHex(b); }
+        function rgbToHsl(r,g,b){ r/=255; g/=255; b/=255; const max=Math.max(r,g,b), min=Math.min(r,g,b); let h,s,l=(max+min)/2; if(max===min){ h=s=0; } else { const d=max-min; s=l>0.5? d/(2-max-min): d/(max+min); switch(max){ case r: h=(g-b)/d+(g<b?6:0); break; case g: h=(b-r)/d+2; break; case b: h=(r-g)/d+4; break; } h/=6; } return {h,s,l}; }
+        function hslToRgb(h,s,l){ let r,g,b; if(s===0){ r=g=b=l; } else { const hue2rgb=(p,q,t)=>{ if(t<0) t+=1; if(t>1) t-=1; if(t<1/6) return p+(q-p)*6*t; if(t<1/2) return q; if(t<2/3) return p+(q-p)*(2/3 - t)*6; return p; }; const q=l<0.5? l*(1+s): l+s - l*s; const p=2*l - q; r=hue2rgb(p,q,h+1/3); g=hue2rgb(p,q,h); b=hue2rgb(p,q,h-1/3); } return {r:Math.round(r*255), g:Math.round(g*255), b:Math.round(b*255)}; }
+        function adjustLightness(hex, deltaPerc){ const {r,g,b}=hexToRgb(hex); let {h,s,l}=rgbToHsl(r,g,b); l = clamp(l + deltaPerc/100, 0, 1); const rgb=hslToRgb(h,s,l); return rgbToHex(rgb.r,rgb.g,rgb.b); }
+        function toRgba(hex, alpha){ const {r,g,b}=hexToRgb(hex); return `rgba(${r}, ${g}, ${b}, ${alpha})`; }
+        function buildTheme(base){ return {
+            base,
+            dark: adjustLightness(base, -12),
+            dark700: adjustLightness(base, -22),
+            dark800: adjustLightness(base, -32),
+            light300: adjustLightness(base, +40),
+            light200: adjustLightness(base, +55),
+            light100: adjustLightness(base, +70),
+            hover: adjustLightness(base, +85)
+        }; }
+        function applyTheme(base){ const t=buildTheme(base); const css = `
+            .calendario-wrapper { border-color: ${t.base} !important; box-shadow: 0 2px 8px ${toRgba(t.base,0.15)} !important; }
+            .calendario { border-collapse: collapse !important; }
+            .calendario th { background: linear-gradient(${t.base}, ${t.dark}) !important; }
+            .calendario th.hora-col { background: linear-gradient(${t.dark700}, ${t.dark800}) !important; }
+            .calendario td, .calendario th { border: 1px solid #cbd5e1 !important; }
+            .calendario td.hora-cell { background: linear-gradient(${t.light100}, ${t.light200}) !important; color: ${t.dark800} !important; }
+            .calendario td.dia-cell:hover { background: ${t.hover} !important; }
+            .calendario tr:hover td.hora-cell { background: ${t.light100} !important; }
+            .leyenda-item.active { border-color: ${t.base} !important; background: ${adjustLightness(base, +82)} !important; }
+        `; const el = document.getElementById('themeOverrides'); if (el) { el.textContent = css; } }
+
+        const LABS = [
+            'LABORATORIO N°01',
+            'LABORATORIO N°02',
+            'LABORATORIO N°03',
+            'LABORATORIO N°04',
+            'LABORATORIO N°05',
+            'LABORATORIO N°06',
+            'LABORATORIO N°07',
+            'LABORATORIO N°08'
+        ];
+        let laboratorioActivo = localStorage.getItem('lab_activo') || 'LABORATORIO N°01';
+
+        function updateLeyendaActive() {
+            const items = document.querySelectorAll('.leyenda-item');
+            items.forEach(it => {
+                const lab = it.getAttribute('data-lab');
+                if (lab === laboratorioActivo) it.classList.add('active');
+                else it.classList.remove('active');
+            });
+        }
+
+        function initLeyendaTabs() {
+            const items = document.querySelectorAll('.leyenda-item');
+            items.forEach(it => {
+                it.addEventListener('click', () => {
+                    const lab = it.getAttribute('data-lab');
+                    setLaboratorioActivo(lab);
+                });
+            });
+            updateLeyendaActive();
+        }
+
+        function setLaboratorioActivo(lab) {
+            laboratorioActivo = lab;
+            localStorage.setItem('lab_activo', lab);
+            updateLeyendaActive();
+            applyTheme(LAB_COLORS[laboratorioActivo]);
+            renderizarCalendario();
+        }
+        
+        let todosHorarios = [];
+        
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', function() {
+            requireAuth();
+            
+            const session = getSession();
+            if (!session) {
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            // Configurar menú
+            if (session.rol === 'admin') {
+                const menuRegistrar = document.getElementById('menuRegistrarMonitor');
+                const menuEstudiantes = document.getElementById('menuEstudiantes');
+                if (menuRegistrar) menuRegistrar.style.display = 'block';
+                if (menuEstudiantes) menuEstudiantes.style.display = 'block';
+            } else if (session.rol === 'monitor') {
+                document.body.classList.add('user-is-monitor');
+            }
+            
+            // Llenar select de horarios
+            llenarSelectHorarios();
+
+            // Inicializar tabs usando la leyenda como navegación
+            initLeyendaTabs();
+            // Aplicar tema del laboratorio activo
+            applyTheme(LAB_COLORS[laboratorioActivo]);
+            
+            // Cargar horarios
+            cargarHorarios();
+            
+            // Menú móvil
+            const menuToggle = document.getElementById('menuToggle');
+            const sidebar = document.getElementById('sidebar');
+            if (menuToggle && sidebar) {
+                menuToggle.addEventListener('click', function() {
+                    sidebar.classList.toggle('active');
+                });
+            }
+
+            // Inicializar estado del toggle y etiqueta
+            const toggle = document.getElementById('toggleAsignacion');
+            const toggleLabel = document.querySelector('.toggle .label');
+            if (toggle && toggleLabel) {
+                const session = getSession();
+                const saved = localStorage.getItem('asignacion_activa');
+                
+                // Si es monitor, siempre desactivado al inicio
+                if (session && session.rol !== 'admin') {
+                    toggle.checked = false;
+                } else {
+                    if (saved === '1') toggle.checked = true; else toggle.checked = false;
+                }
+                
+                toggleLabel.textContent = toggle.checked ? 'Desactivar Asignación' : 'Activar Asignación';
+                
+                toggle.addEventListener('change', function(){
+                    const currentSession = getSession();
+                    if (currentSession && currentSession.rol !== 'admin') {
+                        this.checked = false;
+                        alert('Solo el administrador puede activar esta función');
+                        return;
+                    }
+                    localStorage.setItem('asignacion_activa', this.checked ? '1' : '0');
+                    toggleLabel.textContent = this.checked ? 'Desactivar Asignación' : 'Activar Asignación';
+                });
+            }
+
+            // Listener de caso especial para habilitar/deshabilitar cantidad de fechas
+            const chk = document.getElementById('casoEspecial');
+            const grupoCantidad = document.getElementById('grupoCantidadFechas');
+            const fechasContainer = document.getElementById('fechasContainer');
+            const cantidadInput = document.getElementById('cantidadFechas');
+            
+            if (chk && grupoCantidad && fechasContainer && cantidadInput) {
+                console.log('✅ Listener de caso especial inicializado correctamente');
+                
+                chk.addEventListener('change', function(){
+                    const on = this.checked;
+                    console.log('🔄 Toggle caso especial cambiado:', on ? 'ACTIVADO' : 'DESACTIVADO');
+                    
+                    if (on) {
+                        grupoCantidad.style.display = 'block';
+                        fechasContainer.style.display = 'flex';
+                        generarCamposFecha(1);
+                    } else {
+                        grupoCantidad.style.display = 'none';
+                        fechasContainer.style.display = 'none';
+                        document.getElementById('fechasInputsContainer').innerHTML = '';
+                    }
+                });
+                
+                // Listener para cambio de cantidad
+                cantidadInput.addEventListener('change', function() {
+                    const cantidad = parseInt(this.value) || 1;
+                    if (cantidad >= 1 && cantidad <= 30) {
+                        generarCamposFecha(cantidad);
+                    }
+                });
+            } else {
+                console.error('❌ Error: No se encontraron los elementos del caso especial');
+                console.log('Checkbox:', chk);
+                console.log('Grupo cantidad:', grupoCantidad);
+                console.log('Fechas container:', fechasContainer);
+            }
+        });
+        
+        function llenarSelectHorarios() {
+            const inicioSelect = document.getElementById('horaInicio');
+            const finSelect = document.getElementById('horaFin');
+            
+            HORARIOS_SELECT.forEach(hora => {
+                const labelHora = formatAMPM(hora);
+                
+                const option1 = document.createElement('option');
+                option1.value = hora;
+                option1.textContent = labelHora;
+                inicioSelect.appendChild(option1);
+                
+                const option2 = document.createElement('option');
+                option2.value = hora;
+                option2.textContent = labelHora;
+                finSelect.appendChild(option2);
+            });
+        }
+        
+        async function cargarHorarios() {
+            try {
+                // Obtener la fecha actual de Colombia desde el servidor
+                let hoyColombia = new Date();
+                try {
+                    const horaResponse = await fetch(API_URL + '/hora-colombia');
+                    if (horaResponse.ok) {
+                        const horaData = await horaResponse.json();
+                        hoyColombia = new Date(horaData.fecha + 'T00:00:00');
+                        console.log('📅 Fecha de Colombia desde servidor:', hoyColombia.toISOString().split('T')[0]);
+                    }
+                } catch (e) {
+                    console.log('⚠️ No se pudo obtener fecha del servidor, usando fecha local');
+                }
+                
+                const response = await fetch(API_URL + '/horario-laboratorios');
+                const raw = await response.json();
+                console.log('📥 Horarios recibidos del servidor:', raw.length);
+                
+                // Filtrar por fecha si es caso especial - usar fecha del servidor
+                console.log('📅 Fecha de hoy (servidor Colombia):', hoyColombia.toISOString().split('T')[0]);
+                
+                todosHorarios = raw.filter(h => {
+                    if (!h.caso_especial) return true;
+                    
+                    // Casos especiales: siempre visibles en el calendario
+                    // (el servidor ya eliminó los que tienen todas las fechas pasadas)
+                    return true;
+                });
+                
+                console.log('📊 Total horarios después del filtro:', todosHorarios.length);
+                console.log('   - Regulares:', todosHorarios.filter(h => !h.caso_especial).length);
+                console.log('   - Casos especiales activos:', todosHorarios.filter(h => h.caso_especial).length);
+                
+                renderizarCalendario();
+            } catch (error) {
+                console.error('❌ Error cargando horarios:', error);
+            }
+        }
+        
+        function renderizarCalendario() {
+            const tbody = document.getElementById('calendarioBody');
+            let html = '';
+            const horariosFuente = todosHorarios.filter(h => h.laboratorio === laboratorioActivo);
+
+            // Mapa para controlar celdas ocupadas por rowspan por día (columna)
+            const spanRemaining = new Array(DIAS_SEMANA.length).fill(0);
+
+            // Helper para convertir hora a índice en HORARIOS (redondea :30 a la hora entera)
+            const horaIndex = (h) => {
+                if (!h) return -1;
+                const base = h.endsWith(':30') ? h.replace(':30', ':00') : h;
+                const idx = HORARIOS.indexOf(base);
+                return idx >= 0 ? idx : -1;
+            };
+
+            // Franja de calendario para una hora (redondea :30 a la hora entera)
+            const horaFranja = (h) => h && h.endsWith(':30') ? h.replace(':30', ':00') : h;
+
+            function agruparHorariosDia(horariosDia) {
+                const sorted = [...horariosDia].sort((a, b) => a.hora_inicio.localeCompare(b.hora_inicio));
+                const grupos = [];
+                for (const h of sorted) {
+                    const ini = horaIndex(h.hora_inicio);
+                    const fin = horaIndex(h.hora_fin);
+                    let encontrado = false;
+                    for (const g of grupos) {
+                        const gIni = horaIndex(g.horaInicio);
+                        const gFin = horaIndex(g.horaFin);
+                        if (ini < gFin && fin > gIni) {
+                            g.items.push(h);
+                            if (fin > gFin) g.horaFin = h.hora_fin;
+                            encontrado = true;
+                            break;
+                        }
+                    }
+                    if (!encontrado) {
+                        grupos.push({ horaInicio: h.hora_inicio, horaFin: h.hora_fin, items: [h] });
+                    }
+                }
+                return grupos;
+            }
+
+            // Pre-calcular grupos por día
+            const gruposPorDia = {};
+            DIAS_SEMANA.forEach(dia => {
+                const horariosDia = horariosFuente.filter(h => h.dia_semana === dia);
+                gruposPorDia[dia] = agruparHorariosDia(horariosDia);
+            });
+
+            // Generar filas para cada franja horaria
+            for (let i = 0; i < HORARIOS.length; i++) {
+                const horaActual = HORARIOS[i];
+                const horaSiguiente = HORARIOS[i + 1] || '23:00';
+
+                const horaActualLabel = formatAMPM(horaActual);
+                const horaSiguienteLabel = formatAMPM(horaSiguiente);
+
+                html += `<tr>`;
+                html += `<td class="hora-cell">${horaActualLabel}<br>-<br>${horaSiguienteLabel}</td>`;
+
+                for (let d = 0; d < DIAS_SEMANA.length; d++) {
+                    const dia = DIAS_SEMANA[d];
+
+                    if (spanRemaining[d] > 0) {
+                        spanRemaining[d]--;
+                        continue;
+                    }
+
+                    // Buscar grupo cuya franja de inicio (redondeada) coincide con la hora actual del calendario
+                    const grupo = (gruposPorDia[dia] || []).find(g => horaFranja(g.horaInicio) === horaActual);
+
+                    if (grupo) {
+                        // Calcular rowspan usando índices redondeados
+                        const iniIdx = horaIndex(grupo.horaInicio);
+                        const finIdx = horaIndex(grupo.horaFin);
+                        const rowSpan = (iniIdx >= 0 && finIdx > iniIdx) ? (finIdx - iniIdx) : 1;
+                        spanRemaining[d] = rowSpan - 1;
+                        const primera = grupo.items[0];
+                        const color = LAB_COLORS[primera.laboratorio] || '#3b82f6';
+                        const progBg = PROGRAM_COLORS[primera.programa_academico] || '#e5e7eb';
+                        const textCol = getContrastColor(progBg);
+
+                        // Construir IDs para botones (todos los del grupo)
+                        const idsGrupo = grupo.items.map(h => h.id);
+
+                        // Construir contenido interno: una fila por clase
+                        let contenidoClases = '';
+                        grupo.items.forEach((h, idx) => {
+                            const horaIniLabel = formatAMPM(h.hora_inicio);
+                            const horaFinLabel = formatAMPM(h.hora_fin);
+                            let rangoFechas = '';
+                            if (h.caso_especial) {
+                                let fechasEspecificas = [];
+                                if (h.fechas_especificas) {
+                                    try { fechasEspecificas = JSON.parse(h.fechas_especificas); } catch (e) {}
+                                }
+                                if (fechasEspecificas && fechasEspecificas.length > 0) {
+                                    const fechasFormateadas = fechasEspecificas.map(f => `<span class="fecha-tag">${formatFechaISO(f)}</span>`).join('');
+                                    rangoFechas = `<span class="programa" style="color:${textCol}">📅 Fechas:</span><div class="fechas-especiales">${fechasFormateadas}</div>`;
+                                } else {
+                                    const f1 = h.fecha_inicio ? formatFechaISO(h.fecha_inicio) : null;
+                                    const f2 = h.fecha_fin ? formatFechaISO(h.fecha_fin) : null;
+                                    if (f1 && f2) rangoFechas = `<span class="programa">📅 ${f1} - ${f2}</span>`;
+                                    else if (f1) rangoFechas = `<span class="programa">📅 Desde ${f1}</span>`;
+                                    else if (f2) rangoFechas = `<span class="programa">📅 Hasta ${f2}</span>`;
+                                }
+                            }
+                            if (idx > 0) {
+                                contenidoClases += `<div style="border-top:1px dashed rgba(0,0,0,0.15); margin:4px 0;"></div>`;
+                            }
+                            contenidoClases += `
+                                <div class="clase-bloque">
+                                    <span class="materia">${h.materia}</span>
+                                    <span class="docente">👤 ${h.docente}</span>
+                                    <span class="programa">📚 ${h.programa_academico}</span>
+                                    ${rangoFechas}
+                                    <span class="programa">🕐 ${horaIniLabel} - ${horaFinLabel}</span>
+                                    <button class="edit-btn" onclick="event.stopPropagation(); editarHorario(${h.id})" title="Editar">✎ Editar</button>
+                                    <button class="delete-btn" onclick="event.stopPropagation(); eliminarHorario(${h.id})" title="Eliminar">✕ Eliminar</button>
+                                </div>
+                            `;
+                        });
+
+                        html += `<td class="dia-cell" rowspan="${rowSpan}">
+                            <div class="horario-item full-span" style="background: ${progBg}; color: ${textCol}; border-left: 4px solid ${color};" data-programa="${primera.programa_academico}" onclick="toggleSeleccionHorario(event, this)">
+                                ${contenidoClases}
+                            </div>
+                        </td>`;
+                    } else {
+                        html += `<td class="dia-cell"><div class="empty-cell"></div></td>`;
+                    }
+                }
+
+                html += `</tr>`;
+            }
+
+            tbody.innerHTML = html;
+        }
+        
+        function eliminarFechaEspecial(btn) {
+            const container = document.getElementById('fechasInputsContainer');
+            btn.closest('.form-group').remove();
+            const grupos = container.querySelectorAll('.form-group');
+            grupos.forEach((g, i) => {
+                const lbl = g.querySelector('label');
+                const inp = g.querySelector('input[type="date"]');
+                if (lbl) lbl.textContent = `Fecha ${i + 1}`;
+                if (inp) inp.id = `fecha${i + 1}`;
+            });
+            const cantInput = document.getElementById('cantidadFechas');
+            if (cantInput) cantInput.value = grupos.length || 1;
+        }
+
+        function generarCamposFecha(cantidad, valores) {
+            const container = document.getElementById('fechasInputsContainer');
+            container.innerHTML = '';
+            for (let i = 1; i <= cantidad; i++) {
+                const div = document.createElement('div');
+                div.className = 'form-group';
+                div.style.cssText = 'min-width:150px; position:relative;';
+                div.innerHTML = `
+                    <label for="fecha${i}" style="font-size:0.85rem;">Fecha ${i}</label>
+                    <div style="display:flex; align-items:center; gap:4px;">
+                        <input type="date" id="fecha${i}" class="fecha-input-especial" value="${(valores && valores[i-1]) || ''}" required style="flex:1;">
+                        <button type="button" onclick="eliminarFechaEspecial(this)" title="Eliminar fecha"
+                            style="background:#fee2e2; color:#dc2626; border:none; border-radius:5px; width:24px; height:24px; cursor:pointer; font-size:0.9rem; line-height:1; flex-shrink:0;">✕</button>
+                    </div>
+                `;
+                container.appendChild(div);
+            }
+        }
+
+        function abrirModalHorario(prefill) {
+            const session = getSession();
+            if (session && session.rol !== 'admin') {
+                alert('Solo el administrador puede realizar esta acción');
+                return;
+            }
+            document.getElementById('modalHorario').classList.remove('hidden');
+            document.getElementById('modalTitulo').textContent = 'Asignar Laboratorio';
+            document.getElementById('formHorario').reset();
+            document.getElementById('horarioId').value = '';
+            const labSelect = document.getElementById('laboratorio');
+            if (labSelect) { labSelect.value = laboratorioActivo; }
+            
+            // Reset caso especial
+            const chk = document.getElementById('casoEspecial');
+            const grupoCantidad = document.getElementById('grupoCantidadFechas');
+            const fechasContainer = document.getElementById('fechasContainer');
+            const fechasInputsContainer = document.getElementById('fechasInputsContainer');
+            if (chk && grupoCantidad && fechasContainer && fechasInputsContainer) {
+                chk.checked = false;
+                grupoCantidad.style.display = 'none';
+                fechasContainer.style.display = 'none';
+                fechasInputsContainer.innerHTML = '';
+            }
+            // Reset múltiples clases
+            const chkMultiples = document.getElementById('multiplesClases');
+            if (chkMultiples) {
+                chkMultiples.checked = false;
+                document.getElementById('filasClasesContainer').style.display = 'none';
+                document.getElementById('filasClasesContainer').innerHTML = '';
+                document.getElementById('grupoCantidadClases').style.display = 'none';
+                document.getElementById('camposNormales').style.display = 'block';
+                document.getElementById('horasCompartidas').style.display = 'flex';
+                // restaurar required
+                ['docente','materia','programaAcademico','horaInicio','horaFin'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.setAttribute('required', '');
+                });
+            }
+            
+            if (prefill) {
+                if (prefill.dia) document.getElementById('diaSemana').value = prefill.dia;
+                if (prefill.hora_inicio) document.getElementById('horaInicio').value = prefill.hora_inicio;
+                if (prefill.hora_fin) document.getElementById('horaFin').value = prefill.hora_fin;
+            }
+        }
+        
+        function cerrarModalHorario() {
+            document.getElementById('modalHorario').classList.add('hidden');
+        }
+
+        function toggleMultiplesClases() {
+            const chk = document.getElementById('multiplesClases');
+            const camposNormales = document.getElementById('camposNormales');
+            const filasContainer = document.getElementById('filasClasesContainer');
+            const grupoCantidad = document.getElementById('grupoCantidadClases');
+            const horasCompartidas = document.getElementById('horasCompartidas');
+
+            if (chk.checked) {
+                camposNormales.style.display = 'none';
+                horasCompartidas.style.display = 'none'; // ocultar horas compartidas
+                filasContainer.style.display = 'flex';
+                grupoCantidad.style.display = 'flex';
+                // quitar required de campos normales y horas compartidas
+                ['docente','materia','programaAcademico','horaInicio','horaFin'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.removeAttribute('required');
+                });
+                generarFilasClases();
+            } else {
+                camposNormales.style.display = 'block';
+                horasCompartidas.style.display = 'flex';
+                filasContainer.style.display = 'none';
+                grupoCantidad.style.display = 'none';
+                filasContainer.innerHTML = '';
+                // restaurar required
+                ['docente','materia','programaAcademico','horaInicio','horaFin'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.setAttribute('required', '');
+                });
+            }
+        }
+
+        function getProgramasOptions(selected) {
+            const programas = ['ENFERMERIA','INGENIERIA DE SISTEMAS','INGENIERIA AMBIENTAL','INGENIERIA FINANCIERA',
+                'INGENIERIA DE MANTENIMIENTO','DERECHO','PSICOLOGIA','INGENIERIA AGRICOLA','INGENIERIA ELECTRONICA',
+                'ADMINISTRACION DE EMPRESAS','CONTADURIA PUBLICA','LICENCIATURA EN EDUCACION INFANTIL',
+                'CIENCIAS BASICAS','IDIOMAS','INVESTIGACION','PASA','OTROS'];
+            return programas.map(p =>
+                `<option value="${p}" ${p === selected ? 'selected' : ''}>${p}</option>`
+            ).join('');
+        }
+
+        function generarFilasClases() {
+            const cantidad = parseInt(document.getElementById('cantidadClases').value) || 2;
+            const container = document.getElementById('filasClasesContainer');
+
+            // Guardar valores actuales antes de regenerar
+            const actuales = [];
+            container.querySelectorAll('.fila-clase').forEach(fila => {
+                actuales.push({
+                    docente: fila.querySelector('.mc-docente')?.value || '',
+                    materia: fila.querySelector('.mc-materia')?.value || '',
+                    programa: fila.querySelector('.mc-programa')?.value || '',
+                    fecha: fila.querySelector('.mc-fecha')?.value || '',
+                    horaInicio: fila.querySelector('.mc-hora-inicio')?.value || '',
+                    horaFin: fila.querySelector('.mc-hora-fin')?.value || '',
+                    casoEspecial: fila.querySelector('.mc-caso-especial')?.checked || false,
+                });
+            });
+
+            // Opciones de horas
+            const horasOpts = HORARIOS.map(h => `<option value="${h}">${formatAMPM(h)}</option>`).join('');
+
+            container.innerHTML = '';
+            for (let i = 0; i < cantidad; i++) {
+                const prev = actuales[i] || {};
+                const div = document.createElement('div');
+                div.className = 'fila-clase';
+                div.style.cssText = 'background:var(--bg,#f8fafc); border:1px solid var(--border,#e2e8f0); border-radius:10px; padding:14px; display:flex; flex-direction:column; gap:10px;';
+                div.innerHTML = `
+                    <div style="font-weight:700; color:var(--primary,#3b82f6); font-size:0.95rem; border-bottom:1px solid var(--border,#e2e8f0); padding-bottom:6px;">
+                        📚 Clase ${i + 1}
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        <div class="form-group">
+                            <label style="font-size:0.85rem; font-weight:600;">Hora inicio</label>
+                            <select class="mc-hora-inicio" style="padding:7px 10px; border:1px solid var(--border,#ddd); border-radius:6px; font-size:0.88rem; width:100%;">
+                                <option value="">-- Seleccionar --</option>
+                                ${HORARIOS_SELECT.map(h => `<option value="${h}" ${h === prev.horaInicio ? 'selected' : ''}>${formatAMPM(h)}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label style="font-size:0.85rem; font-weight:600;">Hora fin</label>
+                            <select class="mc-hora-fin" style="padding:7px 10px; border:1px solid var(--border,#ddd); border-radius:6px; font-size:0.88rem; width:100%;">
+                                <option value="">-- Seleccionar --</option>
+                                ${HORARIOS_SELECT.map(h => `<option value="${h}" ${h === prev.horaFin ? 'selected' : ''}>${formatAMPM(h)}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        <div class="form-group">
+                            <label style="font-size:0.85rem; font-weight:600;">Docente</label>
+                            <input type="text" class="mc-docente" placeholder="Nombre del docente"
+                                style="padding:7px 10px; border:1px solid var(--border,#ddd); border-radius:6px; font-size:0.88rem; width:100%;"
+                                value="${prev.docente || ''}">
+                        </div>
+                        <div class="form-group">
+                            <label style="font-size:0.85rem; font-weight:600;">Materia</label>
+                            <input type="text" class="mc-materia" placeholder="Nombre de la materia"
+                                style="padding:7px 10px; border:1px solid var(--border,#ddd); border-radius:6px; font-size:0.88rem; width:100%;"
+                                value="${prev.materia || ''}">
+                        </div>
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr; gap:10px;">
+                        <div class="form-group">
+                            <label style="font-size:0.85rem; font-weight:600;">Programa académico</label>
+                            <select class="mc-programa"
+                                style="padding:7px 10px; border:1px solid var(--border,#ddd); border-radius:6px; font-size:0.88rem; width:100%;">
+                                <option value="">-- Seleccionar --</option>
+                                ${getProgramasOptions(prev.programa || '')}
+                            </select>
+                        </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <label class="toggle" style="margin:0;" onclick="toggleMcCasoEspecial(this)">
+                            <input type="checkbox" class="mc-caso-especial" ${prev.casoEspecial ? 'checked' : ''}>
+                            <span class="slider"></span>
+                            <span class="label" style="font-size:0.85rem;">Caso especial</span>
+                        </label>
+                    </div>
+                    <div class="mc-fecha-container" style="display:${prev.casoEspecial ? 'flex' : 'none'}; flex-direction:column; gap:8px;">
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <label style="font-size:0.85rem; font-weight:600; white-space:nowrap;">Cantidad de fechas:</label>
+                            <input type="number" class="mc-cantidad-fechas" min="1" max="30" value="${prev.fechas ? prev.fechas.length : 1}"
+                                style="width:65px; padding:5px 8px; border:1px solid var(--border,#ddd); border-radius:6px; font-size:0.88rem;"
+                                oninput="generarCamposFechaMc(this)">
+                        </div>
+                        <div class="mc-fechas-inputs" style="display:flex; flex-wrap:wrap; gap:8px;">
+                            ${(prev.fechas && prev.fechas.length > 0)
+                                ? prev.fechas.map((f, fi) => `<div class="form-group" style="min-width:150px;"><label style="font-size:0.8rem;">Fecha ${fi+1}</label><div style="display:flex;align-items:center;gap:4px;"><input type="date" class="mc-fecha" style="padding:6px 8px; border:1px solid var(--border,#ddd); border-radius:6px; font-size:0.85rem; flex:1;" value="${f}"><button type="button" onclick="eliminarFechaMc(this)" title="Eliminar fecha" style="background:#fee2e2;color:#dc2626;border:none;border-radius:5px;width:22px;height:22px;cursor:pointer;font-size:0.8rem;line-height:1;flex-shrink:0;">✕</button></div></div>`).join('')
+                                : `<div class="form-group" style="min-width:150px;"><label style="font-size:0.8rem;">Fecha 1</label><div style="display:flex;align-items:center;gap:4px;"><input type="date" class="mc-fecha" style="padding:6px 8px; border:1px solid var(--border,#ddd); border-radius:6px; font-size:0.85rem; flex:1;"><button type="button" onclick="eliminarFechaMc(this)" title="Eliminar fecha" style="background:#fee2e2;color:#dc2626;border:none;border-radius:5px;width:22px;height:22px;cursor:pointer;font-size:0.8rem;line-height:1;flex-shrink:0;">✕</button></div></div>`
+                            }
+                        </div>
+                    </div>
+                `;
+                container.appendChild(div);
+            }
+        }
+        
+        function toggleMcCasoEspecial(label) {
+            const chk = label.querySelector('.mc-caso-especial');
+            const fila = label.closest('.fila-clase');
+            const fechaContainer = fila.querySelector('.mc-fecha-container');
+            setTimeout(() => {
+                if (chk.checked) {
+                    fechaContainer.style.display = 'flex';
+                    // Generar 1 campo si no hay ninguno
+                    const inputsDiv = fechaContainer.querySelector('.mc-fechas-inputs');
+                    if (inputsDiv && inputsDiv.children.length === 0) {
+                        inputsDiv.innerHTML = `<div class="form-group" style="min-width:150px;"><label style="font-size:0.8rem;">Fecha 1</label><div style="display:flex;align-items:center;gap:4px;"><input type="date" class="mc-fecha" style="padding:6px 8px; border:1px solid var(--border,#ddd); border-radius:6px; font-size:0.85rem; flex:1;"><button type="button" onclick="eliminarFechaMc(this)" title="Eliminar fecha" style="background:#fee2e2;color:#dc2626;border:none;border-radius:5px;width:22px;height:22px;cursor:pointer;font-size:0.8rem;line-height:1;flex-shrink:0;">✕</button></div></div>`;
+                    }
+                } else {
+                    fechaContainer.style.display = 'none';
+                    const inputsDiv = fechaContainer.querySelector('.mc-fechas-inputs');
+                    if (inputsDiv) inputsDiv.innerHTML = '';
+                    const cantInput = fechaContainer.querySelector('.mc-cantidad-fechas');
+                    if (cantInput) cantInput.value = 1;
+                }
+            }, 0);
+        }
+
+        function eliminarFechaMc(btn) {
+            const inputsDiv = btn.closest('.mc-fechas-inputs');
+            btn.closest('.form-group').remove();
+            // Renumerar
+            const grupos = inputsDiv.querySelectorAll('.form-group');
+            grupos.forEach((g, i) => {
+                const lbl = g.querySelector('label');
+                if (lbl) lbl.textContent = `Fecha ${i + 1}`;
+            });
+            // Actualizar contador
+            const cantInput = inputsDiv.closest('.mc-fecha-container').querySelector('.mc-cantidad-fechas');
+            if (cantInput) cantInput.value = grupos.length || 1;
+        }
+
+        function generarCamposFechaMc(input) {
+            const cantidad = parseInt(input.value) || 1;
+            const inputsDiv = input.closest('.mc-fecha-container').querySelector('.mc-fechas-inputs');
+            if (!inputsDiv) return;
+            // Guardar valores actuales
+            const actuales = Array.from(inputsDiv.querySelectorAll('.mc-fecha')).map(i => i.value);
+            inputsDiv.innerHTML = '';
+            for (let i = 0; i < cantidad; i++) {
+                const div = document.createElement('div');
+                div.className = 'form-group';
+                div.style.minWidth = '150px';
+                div.innerHTML = `<label style="font-size:0.8rem;">Fecha ${i+1}</label>
+                    <div style="display:flex; align-items:center; gap:4px;">
+                        <input type="date" class="mc-fecha" style="padding:6px 8px; border:1px solid var(--border,#ddd); border-radius:6px; font-size:0.85rem; flex:1;" value="${actuales[i] || ''}">
+                        <button type="button" onclick="eliminarFechaMc(this)" title="Eliminar fecha"
+                            style="background:#fee2e2; color:#dc2626; border:none; border-radius:5px; width:22px; height:22px; cursor:pointer; font-size:0.8rem; line-height:1; flex-shrink:0;">✕</button>
+                    </div>`;
+                inputsDiv.appendChild(div);
+            }
+        }
+
+        async function guardarHorario(event) {
+            event.preventDefault();
+            console.log('📝 Iniciando guardado de horario...');
+            
+            const id = document.getElementById('horarioId').value;
+            const chk = document.getElementById('casoEspecial');
+            
+            console.log('🔍 Estado del checkbox caso especial:', chk ? chk.checked : 'NO ENCONTRADO');
+            
+            // Recoger fechas específicas del contenedor dinámico
+            let fechasEspecificas = [];
+            if (chk && chk.checked) {
+                const fechaInputs = document.querySelectorAll('.fecha-input-especial');
+                fechaInputs.forEach(input => {
+                    if (input.value) {
+                        fechasEspecificas.push(input.value);
+                    }
+                });
+                console.log('📅 Fechas específicas ingresadas:', fechasEspecificas);
+            }
+            
+            const data = {
+                dia_semana: document.getElementById('diaSemana').value,
+                hora_inicio: document.getElementById('horaInicio').value,
+                hora_fin: document.getElementById('horaFin').value,
+                laboratorio: document.getElementById('laboratorio').value,
+                docente: document.getElementById('docente').value,
+                materia: document.getElementById('materia').value,
+                programa_academico: document.getElementById('programaAcademico').value,
+                caso_especial: chk ? chk.checked : false,
+                // Enviar array de fechas específicas y fecha_fin como la última fecha
+                fechas_especificas: (chk && chk.checked) ? fechasEspecificas : null,
+                fecha_fin: (chk && chk.checked && fechasEspecificas.length > 0) ? fechasEspecificas[fechasEspecificas.length - 1] : null
+            };
+            
+            console.log('📦 Datos a enviar:', data);
+            
+            // Validar que hora fin > hora inicio (solo en modo normal)
+            const chkMultiplesHoras = document.getElementById('multiplesClases');
+            if (!chkMultiplesHoras || !chkMultiplesHoras.checked) {
+                if (data.hora_fin <= data.hora_inicio) {
+                    alert('La hora de fin debe ser mayor a la hora de inicio');
+                    return;
+                }
+            }
+            // Validaciones de fechas cuando es caso especial (solo en modo normal)
+            const chkMultiplesEspecial = document.getElementById('multiplesClases');
+            if ((!chkMultiplesEspecial || !chkMultiplesEspecial.checked) && data.caso_especial) {
+                console.log('⚠️ Es caso especial, validando fechas...');
+                if (fechasEspecificas.length === 0) {
+                    alert('Debe seleccionar al menos una fecha para el caso especial');
+                    return;
+                }
+                console.log('✅ Validación de fechas OK - fecha_fin:', data.fecha_fin);
+            }
+
+            // Validación de conflicto removida del cliente - el servidor maneja esto
+            
+            try {
+                // Si está activo "Múltiples clases", guardar una por cada fila
+                const chkMultiples = document.getElementById('multiplesClases');
+                if (chkMultiples && chkMultiples.checked) {
+                    const filas = document.querySelectorAll('.fila-clase');
+                    if (filas.length === 0) {
+                        alert('Debe generar al menos una clase');
+                        return;
+                    }
+
+                    let exitosos = 0, fallidos = 0, errores = [];
+                    for (let i = 0; i < filas.length; i++) {
+                        const fila = filas[i];
+                        const docenteVal  = fila.querySelector('.mc-docente')?.value?.trim();
+                        const materiaVal  = fila.querySelector('.mc-materia')?.value?.trim();
+                        const programaVal = fila.querySelector('.mc-programa')?.value?.trim();
+                        const fechaVal    = Array.from(fila.querySelectorAll('.mc-fecha')).map(i => i.value).filter(Boolean);
+                        const horaIniVal  = fila.querySelector('.mc-hora-inicio')?.value?.trim();
+                        const horaFinVal  = fila.querySelector('.mc-hora-fin')?.value?.trim();
+                        const esCasoEspecial = fila.querySelector('.mc-caso-especial')?.checked || false;
+
+                        if (!docenteVal || !materiaVal || !programaVal || !horaIniVal || !horaFinVal) {
+                            errores.push(`Clase ${i+1}: faltan datos obligatorios`);
+                            fallidos++;
+                            continue;
+                        }
+                        if (horaFinVal <= horaIniVal) {
+                            errores.push(`Clase ${i+1}: la hora fin debe ser mayor a la hora inicio`);
+                            fallidos++;
+                            continue;
+                        }
+
+                        const payload = {
+                            dia_semana: document.getElementById('diaSemana').value,
+                            hora_inicio: horaIniVal,
+                            hora_fin: horaFinVal,
+                            laboratorio: document.getElementById('laboratorio').value,
+                            docente: docenteVal,
+                            materia: materiaVal,
+                            programa_academico: programaVal,
+                            caso_especial: esCasoEspecial,
+                            fechas_especificas: (esCasoEspecial && fechaVal.length > 0) ? fechaVal : null,
+                            fecha_inicio: (esCasoEspecial && fechaVal.length > 0) ? fechaVal[0] : null,
+                            fecha_fin: (esCasoEspecial && fechaVal.length > 0) ? fechaVal[fechaVal.length - 1] : null,
+                        };
+
+                        try {
+                            const resp = await fetch(API_URL + '/horario-laboratorios', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify(payload)
+                            });
+                            const r = await resp.json();
+                            if (r.success) exitosos++;
+                            else { fallidos++; errores.push(`Clase ${i+1}: ${r.message}`); }
+                        } catch(e) {
+                            fallidos++;
+                            errores.push(`Clase ${i+1}: error de conexión`);
+                        }
+                    }
+
+                    cerrarModalHorario();
+                    cargarHorarios();
+                    if (fallidos > 0) {
+                        alert(`Guardadas: ${exitosos} clases.\nFallidas: ${fallidos}\n\n${errores.join('\n')}`);
+                    }
+                    return;
+                }
+
+                let response;
+                if (id) {
+                    console.log('🔄 Actualizando horario existente ID:', id);
+                    response = await fetch(API_URL + '/horario-laboratorios/' + id, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+                } else {
+                    console.log('➕ Creando nuevo horario');
+                    response = await fetch(API_URL + '/horario-laboratorios', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+                }
+                
+                const result = await response.json();
+                console.log('📬 Respuesta del servidor:', result);
+                
+                if (result.success) {
+                    console.log('✅ Horario guardado exitosamente');
+                    cerrarModalHorario();
+                    cargarHorarios();
+                } else {
+                    console.error('❌ Error del servidor:', result.message);
+                    alert(result.message || 'Error al guardar');
+                }
+            } catch (error) {
+                console.error('❌ Error guardando horario:', error);
+                alert('Error al guardar el horario');
+            }
+        }
+        
+async function eliminarHorario(id) {
+            const session = getSession();
+            if (session && session.rol !== 'admin') {
+                alert('Solo el administrador puede realizar esta acción');
+                return;
+            }
+            if (!confirm('¿Está seguro de eliminar este horario?')) return;
+            
+            try {
+                const response = await fetch(API_URL + '/horario-laboratorios/' + id, {
+                    method: 'DELETE'
+                });
+                const result = await response.json();
+                
+                if (result.success) {
+                    cargarHorarios();
+                } else {
+                    alert(result.message || 'Error al eliminar');
+                }
+            } catch (error) {
+                console.error('Error eliminando horario:', error);
+                alert('Error al eliminar el horario');
+            }
+        }
+
+        // Función para editar un horario existente
+        async function editarHorario(id) {
+            const session = getSession();
+            if (session && session.rol !== 'admin') {
+                alert('Solo el administrador puede realizar esta acción');
+                return;
+            }
+            
+            // Buscar el horario en los datos cargados
+            const horario = todosHorarios.find(h => h.id === id);
+            if (!horario) {
+                alert('Horario no encontrado');
+                return;
+            }
+            
+            // Abrir modal en modo edición
+            document.getElementById('modalHorario').classList.remove('hidden');
+            document.getElementById('modalTitulo').textContent = 'Editar Horario';
+            document.getElementById('formHorario').reset();
+            document.getElementById('horarioId').value = id;
+
+            // Siempre resetear modo múltiples clases al editar una clase individual
+            const chkMultiples = document.getElementById('multiplesClases');
+            if (chkMultiples) {
+                chkMultiples.checked = false;
+                document.getElementById('filasClasesContainer').style.display = 'none';
+                document.getElementById('filasClasesContainer').innerHTML = '';
+                document.getElementById('grupoCantidadClases').style.display = 'none';
+                document.getElementById('camposNormales').style.display = 'block';
+                document.getElementById('horasCompartidas').style.display = 'flex';
+                ['docente','materia','programaAcademico','horaInicio','horaFin'].forEach(id2 => {
+                    const el = document.getElementById(id2);
+                    if (el) el.setAttribute('required', '');
+                });
+            }
+            
+            // Llenar los campos del formulario — usar setTimeout para que el reset() termine primero
+            setTimeout(() => {
+                document.getElementById('diaSemana').value = horario.dia_semana;
+                document.getElementById('laboratorio').value = horario.laboratorio;
+                document.getElementById('horaInicio').value = horario.hora_inicio;
+                document.getElementById('horaFin').value = horario.hora_fin;
+                document.getElementById('docente').value = horario.docente;
+                document.getElementById('materia').value = horario.materia;
+                document.getElementById('programaAcademico').value = horario.programa_academico;
+
+                // Manejar caso especial
+                const chk = document.getElementById('casoEspecial');
+                const grupoCantidad = document.getElementById('grupoCantidadFechas');
+                const fechasContainer = document.getElementById('fechasContainer');
+                const fechasInputsContainer = document.getElementById('fechasInputsContainer');
+
+                if (horario.caso_especial) {
+                    chk.checked = true;
+                    grupoCantidad.style.display = 'block';
+                    fechasContainer.style.display = 'flex';
+
+                    let fechasEspecificas = [];
+                    if (horario.fechas_especificas) {
+                        try { fechasEspecificas = JSON.parse(horario.fechas_especificas); } catch (e) {}
+                    }
+
+                    if (fechasEspecificas.length > 0) {
+                        document.getElementById('cantidadFechas').value = fechasEspecificas.length;
+                        generarCamposFecha(fechasEspecificas.length, fechasEspecificas);
+                    }
+                } else {
+                    chk.checked = false;
+                    grupoCantidad.style.display = 'none';
+                    fechasContainer.style.display = 'none';
+                    fechasInputsContainer.innerHTML = '';
+                }
+            }, 0);
+        }
+        
+        // Cerrar modal al hacer click fuera
+        document.addEventListener('click', function(event) {
+            const modal = document.getElementById('modalHorario');
+            if (event.target === modal) {
+                cerrarModalHorario();
+            }
+        });
+
+        function handleClickCelda(e) {
+            const toggle = document.getElementById('toggleAsignacion');
+            if (!toggle || !toggle.checked) return;
+            // Solo responder si se hace click en una celda vacía de día
+            const td = e.target.closest('td.dia-cell');
+            if (!td) return;
+            // Determinar día por índice de columna
+            const tr = td.parentElement; if (!tr) return;
+            const rowIdx = Array.from(tr.parentElement.children).indexOf(tr);
+            const colIdx = Array.from(tr.children).indexOf(td); // incluye hora-cell solo si no hay rowspan
+            // Reconstruir día: necesitamos índice real de columna en tabla
+            const headers = document.querySelectorAll('#calendarioTable thead th');
+            let dayIdx = 0; // 0..5
+            // calcular basado en posición del td dentro del tr considerando que primera col es hora
+            let acc = 0; for (let i=0;i<tr.children.length;i++){ if (tr.children[i]===td){ dayIdx = i-1; break; } }
+            if (dayIdx < 0 || dayIdx >= DIAS_SEMANA.length) return;
+            const dia = DIAS_SEMANA[dayIdx];
+            const hora_inicio = HORARIOS[rowIdx];
+            const hora_fin = HORARIOS[rowIdx+1] || '23:00';
+            abrirModalHorario({ dia, hora_inicio, hora_fin });
+        }
+
+        // Toggle selección de horario: desactiva hover/subrayado de celda mientras está seleccionado
+        function toggleSeleccionHorario(ev, el) {
+            ev.stopPropagation();
+            const wasSelected = el.classList.contains('selected');
+            // limpiar todo
+            document.body.classList.remove('horario-seleccionado');
+            document.querySelectorAll('.horario-item.selected').forEach(n => n.classList.remove('selected'));
+            document.querySelectorAll('td.dia-cell.no-hover').forEach(n => n.classList.remove('no-hover'));
+            if (!wasSelected) {
+                el.classList.add('selected');
+                document.body.classList.add('horario-seleccionado');
+                const td = el.closest('td.dia-cell');
+                if (td) td.classList.add('no-hover');
+            }
+        }
+    </script>
+</body>
+</html>
+

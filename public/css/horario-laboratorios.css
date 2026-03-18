@@ -1,0 +1,496 @@
+/* Estilos para Asignación de Laboratorios - Estilo Excel Azul */
+
+.horario-container {
+    padding: 20px;
+}
+
+.horario-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.horario-header h1 {
+    color: var(--text-primary, #1a1a2e);
+    margin: 0;
+}
+
+.btn-agregar-horario {
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s;
+}
+
+.btn-agregar-horario:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(59,130,246,0.3);
+}
+
+/* Calendario Grid estilo Excel Azul */
+.calendario-wrapper {
+    overflow-x: auto;
+    background: white;
+    border: 2px solid #3b82f6;
+    border-radius: 4px;
+    padding: 0;
+    box-shadow: 0 2px 8px rgba(59,130,246,0.15);
+}
+
+.calendario, .calendario tbody, .calendario tr {
+    height: auto !important;
+}
+
+.calendario tr {
+    height: auto;
+    min-height: 40px;
+}
+
+.calendario td {
+    height: auto;
+    min-height: 40px;
+}
+
+.calendario td[rowspan="2"] .horario-item {
+    min-height: 80px;
+}
+
+.calendario td[rowspan="3"] .horario-item {
+    min-height: 120px;
+}
+
+.calendario td[rowspan="4"] .horario-item {
+    min-height: 160px;
+}
+
+.calendario td[rowspan="5"] .horario-item {
+    min-height: 200px;
+}
+
+.calendario td[rowspan="6"] .horario-item {
+    min-height: 240px;
+}
+
+.calendario {
+    border-collapse: collapse;
+    width: 100%;
+    table-layout: fixed;
+    font-size: 0.85rem;
+}
+
+.calendario td, .calendario th {
+    height: 1px;
+    padding: 4px 8px;
+    vertical-align: top;
+    position: relative;
+}
+
+.calendario th {
+    background: linear-gradient(#3b82f6, #2563eb);
+    color: white;
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.8rem;
+    border: 1px solid #1d4ed8;
+    border-collapse: collapse;
+}
+
+.calendario th.hora-col {
+    background: linear-gradient(#1d4ed8, #1e40af);
+    border: 1px solid #1e40af;
+}
+
+.calendario td {
+    border: 1px solid #93c5fd;
+    background: white;
+    border-collapse: collapse;
+}
+
+.calendario td.hora-cell {
+    background: linear-gradient(#dbeafe, #bfdbfe);
+    text-align: center;
+    font-weight: 700;
+    color: #1e40af;
+    border: 1px solid #93c5fd;
+}
+
+.calendario td.dia-cell {
+    overflow: visible;
+    height: 1px; /* truco para que height:100% funcione en hijos */
+}
+
+.hora-cell, .hora-col {
+    font-size: 11px;
+    white-space: nowrap;
+    line-height: 1;
+    width: 70px;
+}
+
+.calendario td.dia-cell {
+    background: white;
+    padding: 0 !important;
+    vertical-align: top;
+}
+
+/* Efecto hover estilo Excel */
+.calendario td.dia-cell:hover {
+    background: #eff6ff;
+}
+
+.calendario tr:hover td.hora-cell {
+    background: #dbeafe;
+}
+
+.horario-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 6px;
+    overflow: visible;
+    box-sizing: border-box;
+    white-space: normal;
+    word-wrap: break-word;
+}
+
+.horario-item.full-span {
+    width: 100%;
+    height: 100%;
+    min-height: 80px;
+    box-sizing: border-box;
+}
+
+.empty-cell {
+    min-height: 40px;
+}
+    min-height: 80px;
+}
+
+/* Botones edit/delete por bloque de clase dentro de tarjeta única */
+.horario-item:hover .edit-btn,
+.horario-item:hover .delete-btn {
+    display: inline-flex !important;
+}
+
+.horario-item span, .horario-item div {
+    white-space: normal;
+    word-break: break-word;
+    word-wrap: break-word;
+    display: block;
+    line-height: 1.2;
+}
+
+.horario-item:hover {
+    background: linear-gradient(135deg, #bfdbfe, #93c5fd);
+    transform: scale(1.02);
+}
+
+.horario-item .lab-badge { display: none; }
+
+.horario-item .materia {
+    font-weight: 700;
+    color: #1e3a8a;
+    display: block;
+    margin-bottom: 2px;
+}
+
+.horario-item .docente {
+    color: #475569;
+    display: block;
+    margin-bottom: 2px;
+}
+
+.horario-item .programa {
+    color: #64748b;
+    font-size: 0.7rem;
+    display: block;
+}
+
+/* Fechas en caso especial - mejor organizadas */
+.horario-item .fechas-especiales {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 5px;
+    margin-top: 2px;
+}
+
+.horario-item .fecha-tag {
+    background: rgba(255, 255, 255, 0.5);
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-size: 0.65rem;
+    width: 100%;
+    box-sizing: border-box;
+    text-align: center;
+}
+
+/* Bloque individual por clase dentro de tarjeta */
+.clase-bloque {
+    display: flex;
+    flex-direction: column;
+    padding: 4px 0;
+}
+
+.clase-bloque + .clase-bloque {
+    border-top: 1px dashed rgba(0,0,0,0.15);
+    margin-top: 4px;
+    padding-top: 6px;
+}
+
+.horario-item .delete-btn,
+.horario-item .edit-btn {    position: static;
+    border: none;
+    border-radius: 6px;
+    padding: 3px 10px;
+    font-size: 0.75rem;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    margin-top: 6px;
+    width: 100%;
+}
+
+.horario-item .delete-btn {
+    background: #fee2e2;
+    color: #ef4444;
+}
+
+.horario-item .edit-btn {
+    background: #dbeafe;
+    color: #3b82f6;
+}
+
+.horario-item:hover .delete-btn,
+.horario-item:hover .edit-btn {
+    display: flex;
+}
+
+/* Modal */
+.modal-horario {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.modal-horario.hidden {
+    display: none;
+}
+
+.modal-content-horario {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    max-width: 500px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+}
+
+.modal-header-horario {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--border, #e0e0e0);
+}
+
+.modal-header-horario h2 {
+    margin: 0;
+    color: var(--text-primary, #1a1a2e);
+}
+
+.modal-close-horario {
+    background: none;
+    border: none;
+    font-size: 28px;
+    cursor: pointer;
+    color: var(--text-secondary, #666);
+    line-height: 1;
+}
+
+.form-horario .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.form-horario .form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-horario .form-group label {
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--text-primary, #333);
+    font-size: 0.9rem;
+}
+
+.form-horario .form-group input,
+.form-horario .form-group select {
+    padding: 10px 14px;
+    border: 1px solid var(--border, #ddd);
+    border-radius: 8px;
+    font-size: 0.95rem;
+    transition: border-color 0.2s;
+    background: var(--input-bg, #fff);
+    color: var(--text-primary, #333);
+}
+
+.form-horario .form-group input:focus,
+.form-horario .form-group select:focus {
+    outline: none;
+    border-color: var(--primary, #3b82f6);
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+}
+
+.form-horario .form-group.full-width {
+    grid-column: 1 / -1;
+}
+
+.form-horario .btn-group {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 20px;
+}
+
+.btn-cancelar {
+    background: #6b7280;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.btn-guardar {
+    background: #3b82f6;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.btn-guardar:hover {
+    background: #2563eb;
+}
+
+.empty-cell {
+    color: #9ca3af;
+    font-style: italic;
+    text-align: center;
+    padding: 10px;
+    font-size: 0.8rem;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .calendario { font-size: 0.8rem; }
+    .calendario th { padding: 8px 6px; }
+    .calendario td.hora-cell { font-size: 0.7rem; }
+}
+
+@media (max-width: 768px) {
+    .horario-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .calendario { width: 100%; }
+    .horario-item { font-size: 0.8rem; padding: 6px 8px; border-radius: 6px; }
+    .horario-item .docente, .horario-item .programa { font-size: 0.7rem; }
+    
+    .form-horario .form-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .horario-item { font-size: 0.78rem; padding: 6px 8px; }
+    .horario-item .docente { display: none; }
+}
+
+/* Leyenda de colores por laboratorio */
+.leyenda-labs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 15px;
+    padding: 10px;
+    background: #f8fafc;
+    border-radius: 8px;
+}
+
+.leyenda-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.8rem;
+}
+
+.leyenda-color {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+}
+
+:root { --hour-row-height: auto !important; }
+
+/* Estado de selección para desactivar subrayado/hover de celdas */
+.horario-seleccionado .calendario td.dia-cell:hover { background: transparent !important; }
+.horario-seleccionado .calendario td, .horario-seleccionado .calendario th { outline: none !important; box-shadow: none !important; }
+.calendario td.dia-cell.no-hover:hover { background: transparent !important; }
+
+/* Indicador sutil del bloque seleccionado */
+.horario-item.selected { 
+    box-shadow: inset 0 0 0 2px rgba(59,130,246,0.35);
+}
+
+/* Fondo coloreado para tarjetas de asignación - con !important para sobrescribir estilos inline */
+.calendario td.dia-cell .horario-item.full-span {
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 6px;
+}
+
+.calendario td.dia-cell .horario-item.full-span.selected {
+    border: 2px solid #3b82f6 !important;
+    box-shadow: 0 2px 8px rgba(59,130,246,0.4) !important;
+    filter: brightness(0.9);
+}
+
+/* Celda con horario asignado - sin hover */
+.calendario td.dia-cell.no-hover {
+    background: transparent !important;
+}
+
+.calendario td.dia-cell.no-hover .horario-item.selected {
+    border: 2px solid #3b82f6 !important;
+    box-shadow: 0 2px 8px rgba(59,130,246,0.4) !important;
+    filter: brightness(0.9);
+}

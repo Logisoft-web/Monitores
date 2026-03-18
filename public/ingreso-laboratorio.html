@@ -1,0 +1,1743 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ingreso a Laboratorio - Control de Monitores</title>
+    <link rel="icon" type="image/jpeg" href="icon.jpeg">
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .ingreso-form-card {
+            background: var(--card-bg, #fff);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            margin-bottom: 24px;
+        }
+
+        .ingreso-form-card h2 {
+            margin-bottom: 20px;
+            color: var(--text-primary, #1a1a2e);
+            font-size: 1.3rem;
+        }
+
+        .form-row-ingreso {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .form-row-ingreso.triple {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+
+        .form-group-ingreso {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group-ingreso label {
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text-primary, #333);
+            font-size: 0.9rem;
+        }
+
+        .form-group-ingreso input,
+        .form-group-ingreso select {
+            padding: 10px 14px;
+            border: 1px solid var(--border, #ddd);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            background: var(--input-bg, #fff);
+            color: var(--text-primary, #333);
+        }
+
+        .form-group-ingreso input:focus,
+        .form-group-ingreso select:focus {
+            outline: none;
+            border-color: var(--primary, #3b82f6);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+
+        .form-group-ingreso input:disabled,
+        .form-group-ingreso select:disabled {
+            background: #f0f0f0;
+            color: #888;
+            cursor: not-allowed;
+        }
+
+        .form-group-ingreso input.readonly-field {
+            background: #f8f9fa;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .form-group-ingreso.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .btn-registrar-ingreso {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: #fff;
+            border: none;
+            padding: 12px 32px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-registrar-ingreso:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-registrar-ingreso:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .search-status {
+            font-size: 0.85rem;
+            margin-top: 4px;
+            min-height: 20px;
+        }
+
+        .search-status.found {
+            color: #16a34a;
+        }
+
+        .search-status.not-found {
+            color: #dc2626;
+        }
+
+        .search-status.searching {
+            color: #2563eb;
+        }
+
+        /* Table responsive */
+        .ingreso-table-wrap {
+            background: var(--card-bg, #fff);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            overflow-x: auto;
+        }
+
+        .ingreso-table-wrap h2 {
+            margin-bottom: 16px;
+            color: var(--text-primary, #1a1a2e);
+            font-size: 1.3rem;
+        }
+
+        .ingreso-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+
+        .ingreso-table thead th {
+            background: var(--primary, #3b82f6);
+            color: #fff;
+            padding: 12px 10px;
+            text-align: left;
+            font-size: 0.85rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .ingreso-table thead th:first-child {
+            border-radius: 8px 0 0 0;
+        }
+
+        .ingreso-table thead th:last-child {
+            border-radius: 0 8px 0 0;
+        }
+
+        .ingreso-table tbody tr {
+            border-bottom: 1px solid var(--border, #eee);
+            transition: background 0.15s;
+        }
+
+        .ingreso-table tbody tr:hover {
+            background: rgba(59, 130, 246, 0.04);
+        }
+
+        .ingreso-table td {
+            padding: 10px;
+            font-size: 0.9rem;
+            color: var(--text-primary, #333);
+        }
+
+        .btn-salida {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #fff;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-salida:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+        }
+
+        .salida-registrada {
+            color: #16a34a;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .salida-cell {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .btn-editar-salida {
+            background: transparent;
+            border: 1px solid #94a3b8;
+            color: #64748b;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-editar-salida:hover {
+            background: #f1f5f9;
+            border-color: #3b82f6;
+            color: #3b82f6;
+        }
+
+        .editar-salida-form {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .editar-salida-form input[type="time"] {
+            padding: 4px 8px;
+            border: 1px solid #3b82f6;
+            border-radius: 6px;
+            font-size: 0.85rem;
+        }
+
+        .btn-guardar-salida {
+            background: #16a34a;
+            color: #fff;
+            border: none;
+            padding: 4px 10px;
+            border-radius: 5px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-cancelar-salida {
+            background: #dc2626;
+            color: #fff;
+            border: none;
+            padding: 4px 10px;
+            border-radius: 5px;
+            font-size: 0.75rem;
+            cursor: pointer;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-secondary, #888);
+        }
+
+        .empty-state svg {
+            width: 48px;
+            height: 48px;
+            margin-bottom: 12px;
+            opacity: 0.4;
+        }
+
+        #mensajeIngreso {
+            margin-top: 12px;
+            min-height: 24px;
+        }
+
+        #mensajeIngreso p {
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        #mensajeIngreso p.success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        #mensajeIngreso p.error {
+            background: #fef2f2;
+            color: #991b1b;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+
+            .form-row-ingreso,
+            .form-row-ingreso.triple {
+                grid-template-columns: 1fr;
+            }
+
+            .ingreso-form-card,
+            .ingreso-table-wrap {
+                padding: 16px;
+            }
+
+            .ingreso-table {
+                min-width: 650px;
+            }
+        }
+
+        @media (max-width: 480px) {
+
+            .ingreso-form-card h2,
+            .ingreso-table-wrap h2 {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-logo">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                    stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>
+                <h2>Monitores</h2>
+            </div>
+
+            <button class="btn-collapse-sidebar" id="btnCollapseSidebar" title="Contraer menú"
+                onclick="toggleSidebar()">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                    stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
+                </svg>
+            </button>
+
+            <ul class="nav-menu">
+                <li id="menuPerfil">
+                    <a href="perfil.html">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                            stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                        <span>Mi Perfil</span>
+                    </a>
+                </li>
+                <li id="menuInicio">
+                    <a href="dashboard.html">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                            stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                        </svg>
+                        <span>Inicio</span>
+                    </a>
+                </li>
+                <li id="menuRegistrarMonitor">
+                    <a href="registro.html">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                            stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+                        </svg>
+                        <span>Registrar Monitor</span>
+                    </a>
+                </li>
+                <li id="menuEstudiantes">
+                    <a href="estudiantes.html">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                            stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                        <span>Estudiantes</span>
+                    </a>
+                </li>
+                <li id="menuIngreso">
+                    <a href="ingreso-laboratorio.html" class="active">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                            stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        <span>Ingreso a Laboratorio</span>
+                    </a>
+                </li>
+                <li id="menuHorario">
+                    <a href="horario-laboratorios.html">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                            stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        <span>Asignación de Laboratorios</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <button id="logoutBtn" class="btn-logout">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                        stroke-width="2" width="20" height="20">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                    </svg>
+                    <span>Cerrar Sesión</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="header">
+                <div>
+                    <button id="menuToggle" class="menu-toggle">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                            stroke-width="2" width="24" height="24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                    <h1>🖥️ Ingreso a Laboratorio</h1>
+                    <p>Registrar ingreso de estudiantes a los laboratorios</p>
+                </div>
+            </div>
+
+            <!-- Formulario de Ingreso -->
+            <div class="ingreso-form-card">
+                <h2 class="form-toggle-header" id="formToggleHeader" onclick="toggleFormBody()">
+                    <span>📋 Registrar Ingreso de Estudiante</span>
+                    <span class="toggle-arrow collapsed" id="toggleArrow">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                            stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </span>
+                </h2>
+                <div class="form-body hidden" id="formBody">
+                    <form id="formIngreso" onsubmit="registrarIngreso(event)">
+                        <!-- Fila 1: Documento -->
+                        <div class="form-row-ingreso">
+                            <div class="form-group-ingreso">
+                                <label for="documentoIngreso">Documento</label>
+                                <input type="text" id="documentoIngreso" placeholder="Ingrese el número de documento"
+                                    required>
+                                <div class="search-status" id="searchStatus"></div>
+                            </div>
+                        </div>
+
+                        <!-- Fila 2: Nombre y Programa (bloqueados) -->
+                        <div class="form-row-ingreso">
+                            <div class="form-group-ingreso">
+                                <label for="nombreIngreso">Nombre Completo</label>
+                                <input type="text" id="nombreIngreso" class="readonly-field" readonly
+                                    placeholder="Se llena automáticamente">
+                            </div>
+                            <div class="form-group-ingreso">
+                                <label for="programaIngreso">Programa Académico</label>
+                                <input type="text" id="programaIngreso" class="readonly-field" readonly
+                                    placeholder="Se llena automáticamente">
+                            </div>
+                        </div>
+
+                        <!-- Fila 3: Sala y Equipo -->
+                        <div class="form-row-ingreso">
+                            <div class="form-group-ingreso">
+                                <label for="salaIngreso">No. Sala Asignada</label>
+                                <select id="salaIngreso" required>
+                                    <option value="">-- Seleccionar Laboratorio --</option>
+                                    <option value="LABORATORIO N°01">LABORATORIO N°01</option>
+                                    <option value="LABORATORIO N°02">LABORATORIO N°02</option>
+                                    <option value="LABORATORIO N°03">LABORATORIO N°03</option>
+                                    <option value="LABORATORIO N°04">LABORATORIO N°04</option>
+                                    <option value="LABORATORIO N°05">LABORATORIO N°05</option>
+                                    <option value="LABORATORIO N°06">LABORATORIO N°06</option>
+                                    <option value="LABORATORIO N°07">LABORATORIO N°07</option>
+                                    <option value="LABORATORIO N°08">LABORATORIO N°08</option>
+                                </select>
+                            </div>
+                            <div class="form-group-ingreso">
+                                <label for="equipoIngreso">No. Equipo Asignado</label>
+                                <select id="equipoIngreso" required disabled>
+                                    <option value="">-- Primero seleccione un laboratorio --</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 8px;">
+                            <button type="submit" class="btn-registrar-ingreso" id="btnRegistrarIngreso" disabled>
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                    stroke="currentColor" stroke-width="2" width="20" height="20">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                                </svg>
+                                Registrar Ingreso
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Sección de Cargue Masivo (Solo Admin) -->
+                    <div id="seccionMasiva"
+                        style="display: none; margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--border);">
+                        <h3>📂 Cargue Masivo por CSV</h3>
+                        <p style="color: var(--text-secondary); margin-bottom: 15px;">Descargue la plantilla, complete
+                            los datos e importe registros históricos.</p>
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                            <button type="button" class="btn-editar-salida"
+                                style="padding: 10px 16px; font-size: 0.9rem;" onclick="descargarPlantillaIngresos()">📥
+                                Descargar Plantilla CSV</button>
+                            <input type="file" id="archivoCSVIngresos" accept=".csv" style="display: none;"
+                                onchange="cargarCSVIngresos(this)">
+                            <button type="button" class="btn-registrar-ingreso"
+                                style="padding: 10px 16px; font-size: 0.9rem;"
+                                onclick="document.getElementById('archivoCSVIngresos').click()">📤 Cargar Archivo
+                                CSV</button>
+                            <button type="button" class="btn-delete"
+                                style="padding: 10px 16px; font-size: 0.9rem; background: #dc2626; color: white; border: none; border-radius: 6px; cursor: pointer;"
+                                onclick="vaciarHistorial()">⚠️ Vaciar Historial</button>
+                        </div>
+                        <div id="mensajeCSVIngresos" style="margin-top: 15px;"></div>
+                    </div>
+
+                    <div id="mensajeIngreso"></div>
+                </div><!-- end form-body -->
+            </div>
+
+            <!-- Tabla de Ingresos -->
+            <div class="ingreso-table-wrap">
+                <div
+                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+                    <h2 id="tituloTabla" style="margin-bottom: 0;">📑 Ingresos Registrados</h2>
+                    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <label for="filtroFecha" style="font-weight: 600; font-size: 0.9rem;">Fecha:</label>
+                            <input type="date" id="filtroFecha"
+                                style="padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border);"
+                                onchange="cargarIngresos()">
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <label for="filtroPeriodo" style="font-weight: 600; font-size: 0.9rem;">Periodo:</label>
+                            <select id="filtroPeriodo"
+                                style="padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border); min-width: 130px;"
+                                onchange="onCambioPeriodo()">
+                            </select>
+                        </div>
+                        <button type="button" onclick="exportarIngresosExcel()"
+                            style="background: linear-gradient(135deg, #3b82f6, #2563eb); color:#fff; border:none; padding:8px 14px; border-radius:8px; font-size:0.85rem; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+                            📊 Descargar Excel
+                        </button>
+                    </div>
+                </div>
+                <table class="ingreso-table">
+                    <thead>
+                        <tr>
+                            <th>Documento</th>
+                            <th>Nombre Completo</th>
+                            <th>Programa</th>
+                            <th>Sala</th>
+                            <th>Equipo</th>
+                            <th>Fecha</th>
+                            <th>Hora Ingreso</th>
+                            <th>Hora Salida</th>
+                            <th>Tiempo total</th>
+                            <th id="thAcciones" style="display:none;">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ingresosTableBody">
+                        <tr>
+                            <td colspan="9" class="empty-state">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                    stroke="currentColor" stroke-width="1.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+                                </svg>
+                                <p>No hay ingresos registrados hoy</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div id="paginacionIngresos" class="paginacion"></div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script>
+        let estudianteEncontrado = null;
+        let todosIngresos = [];
+        let ingresosFiltrados = [];
+        let assignmentsCache = [];
+        let paginaActualIngresos = 1;
+        const ingresosPorPagina = 50;
+
+        const DIAS_SEMANA_ES = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+
+
+
+        // ===== Form toggle =====
+        function toggleFormBody() {
+            const body = document.getElementById('formBody');
+            const arrow = document.getElementById('toggleArrow');
+            body.classList.toggle('hidden');
+            if (body.classList.contains('hidden')) {
+                arrow.classList.remove('expanded');
+                arrow.classList.add('collapsed');
+            } else {
+                arrow.classList.remove('collapsed');
+                arrow.classList.add('expanded');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            requireAuth();
+
+
+
+            const session = getSession();
+            if (!session) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            // Verificar si es monitor y si tiene turno activo
+            if (session.rol === 'monitor') {
+                checkMonitorTurno();
+                document.getElementById('seccionMasiva').style.display = 'none';
+            } else {
+                // Es Admin: habilitar form siempre
+                const btnIngreso = document.getElementById('btnRegistrarIngreso');
+                btnIngreso.disabled = false;
+                verificarFormulario();
+                document.getElementById('seccionMasiva').style.display = 'block';
+            }
+
+            // Configurar menú según rol
+            const navMenu = document.querySelector('.nav-menu');
+            const menuPerfil = document.getElementById('menuPerfil');
+            const menuRegistrar = document.getElementById('menuRegistrarMonitor');
+            const menuEstudiantes = document.getElementById('menuEstudiantes');
+            if (session.rol === 'admin') {
+                if (menuRegistrar) menuRegistrar.style.display = 'block';
+                if (menuEstudiantes) menuEstudiantes.style.display = 'block';
+                if (menuPerfil) menuPerfil.style.display = 'none';
+            } else {
+                if (menuPerfil) {
+                    menuPerfil.style.display = 'block';
+                    // Mover "Mi Perfil" a la primera posición del menú
+                    if (navMenu && menuPerfil.parentElement === navMenu) {
+                        navMenu.insertBefore(menuPerfil, navMenu.firstChild);
+                    }
+                }
+                if (menuRegistrar) menuRegistrar.style.display = 'none';
+                if (menuEstudiantes) menuEstudiantes.style.display = 'none';
+            }
+
+            // Cargar ingresos (hoy por defecto)
+            const hoy = new Date();
+            const fechaHoy = hoy.toISOString().split('T')[0];
+            const filtroFecha = document.getElementById('filtroFecha');
+            if (filtroFecha) filtroFecha.value = fechaHoy;
+            initPeriodoSelect();
+            cargarIngresos();
+            fetchAssignments();
+
+            // Actualizar disponibilidad cada minuto
+            setInterval(updateSalaAvailability, 60000);
+
+            // Buscar estudiante al escribir documento
+            const docInput = document.getElementById('documentoIngreso');
+            let searchTimeout = null;
+            docInput.addEventListener('input', function () {
+                clearTimeout(searchTimeout);
+                const doc = this.value.trim();
+                if (doc.length >= 4) {
+                    searchTimeout = setTimeout(() => buscarEstudiante(doc), 400);
+                } else {
+                    limpiarEstudiante();
+                }
+            });
+            docInput.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    const doc = this.value.trim();
+                    if (doc.length >= 1) buscarEstudiante(doc);
+                }
+            });
+
+            // Cambio de sala -> actualizar equipos
+            document.getElementById('salaIngreso').addEventListener('change', actualizarEquipos);
+
+            // Menú móvil
+            const menuToggle = document.getElementById('menuToggle');
+            const sidebar = document.getElementById('sidebar');
+            if (menuToggle && sidebar) {
+                menuToggle.addEventListener('click', function () {
+                    sidebar.classList.toggle('active');
+                });
+            }
+        });
+
+        async function buscarEstudiante(documento) {
+            const statusDiv = document.getElementById('searchStatus');
+            statusDiv.textContent = '🔍 Buscando...';
+            statusDiv.className = 'search-status searching';
+
+            try {
+                const response = await fetch(API_URL + '/estudiantes/buscar/' + encodeURIComponent(documento));
+                const data = await response.json();
+
+                if (data.success && data.estudiante) {
+                    estudianteEncontrado = data.estudiante;
+                    document.getElementById('nombreIngreso').value = data.estudiante.nombre_completo;
+                    document.getElementById('programaIngreso').value = data.estudiante.programa_academico;
+                    statusDiv.textContent = '✅ Estudiante encontrado';
+                    statusDiv.className = 'search-status found';
+                    verificarFormulario();
+                } else {
+                    limpiarEstudiante();
+                    statusDiv.textContent = '❌ Estudiante no encontrado';
+                    statusDiv.className = 'search-status not-found';
+                }
+            } catch (error) {
+                limpiarEstudiante();
+                statusDiv.textContent = '❌ Error al buscar';
+                statusDiv.className = 'search-status not-found';
+            }
+        }
+
+        function limpiarEstudiante() {
+            estudianteEncontrado = null;
+            document.getElementById('nombreIngreso').value = '';
+            document.getElementById('programaIngreso').value = '';
+            document.getElementById('searchStatus').textContent = '';
+            document.getElementById('searchStatus').className = 'search-status';
+            document.getElementById('btnRegistrarIngreso').disabled = true;
+        }
+
+        async function actualizarEquipos() {
+            const sala = document.getElementById('salaIngreso').value;
+            const equipoSelect = document.getElementById('equipoIngreso');
+
+            if (!sala) {
+                equipoSelect.innerHTML = '<option value="">-- Primero seleccione un laboratorio --</option>';
+                equipoSelect.disabled = true;
+                verificarFormulario();
+                return;
+            }
+
+            equipoSelect.disabled = false;
+            equipoSelect.innerHTML = '<option value="">-- Seleccionar Equipo --</option>';
+
+            // Opción sin equipo
+            const noEquipo = document.createElement('option');
+            noEquipo.value = 'NO UTILIZA EQUIPO';
+            noEquipo.textContent = 'NO UTILIZA EQUIPO';
+            equipoSelect.appendChild(noEquipo);
+
+            // Cantidad de equipos según laboratorio
+            const cantEquipos = (sala === 'LABORATORIO N°07') ? 30 : 15;
+
+            for (let i = 1; i <= cantEquipos; i++) {
+                const opt = document.createElement('option');
+                const num = i.toString().padStart(2, '0');
+                opt.value = 'EQUIPO ' + num;
+                opt.textContent = 'EQUIPO ' + num;
+                equipoSelect.appendChild(opt);
+            }
+
+            // Consultar equipos ocupados en este laboratorio hoy
+            try {
+                const resp = await fetch(API_URL + '/ingresos-laboratorio/ocupados?sala=' + encodeURIComponent(sala));
+                const data = await resp.json();
+                const ocupados = (data && data.ocupados) ? data.ocupados : [];
+                if (Array.isArray(ocupados) && ocupados.length > 0) {
+                    const options = Array.from(equipoSelect.options);
+                    options.forEach(op => {
+                        if (op.value && ocupados.includes(op.value)) {
+                            op.disabled = true;
+                            op.textContent = op.textContent + ' (Ocupado)';
+                        }
+                    });
+                }
+            } catch (e) {
+                console.error('Error cargando equipos ocupados:', e);
+            }
+
+            verificarFormulario();
+        }
+
+        async function fetchAssignments() {
+            try {
+                const response = await fetch(API_URL + '/horario-laboratorios');
+                const raw = await response.json();
+                // Filtrar caso especial: verificar fecha_fin Y fechas_especificas
+                const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+                assignmentsCache = raw.filter(h => {
+                    if (!h.caso_especial) return true;
+                    
+                    // Verificar si tiene fechas específicas
+                    let fechasEspecificas = [];
+                    if (h.fechas_especificas) {
+                        try {
+                            fechasEspecificas = JSON.parse(h.fechas_especificas);
+                        } catch (e) {
+                            console.log('Error parseando fechas_especificas:', e);
+                        }
+                    }
+                    
+                    // Si tiene fechas específicas, verificar si hoy está en esa lista
+                    if (fechasEspecificas && fechasEspecificas.length > 0) {
+                        const fechaHoyStr = hoy.toISOString().split('T')[0];
+                        const estaEnFechas = fechasEspecificas.includes(fechaHoyStr);
+                        console.log('🔍 Verificando caso especial con fechas específicas:', h.materia, '- Fecha hoy:', fechaHoyStr, '- Incluida:', estaEnFechas);
+                        return estaEnFechas;
+                    }
+                    
+                    // Fallback: verificar rango fecha_fin (para backward compatibility)
+                    const ini = h.fecha_inicio ? new Date(h.fecha_inicio) : null;
+                    const fin = h.fecha_fin ? new Date(h.fecha_fin) : null;
+                    if (ini) ini.setHours(0, 0, 0, 0);
+                    if (fin) fin.setHours(0, 0, 0, 0);
+                    if (ini && hoy < ini) return false;
+                    if (fin && hoy > fin) return false;
+                    return true;
+                });
+                console.log('📥 Asignaciones filtradas (incluyendo casos especiales por fecha específica):', assignmentsCache.length);
+                updateSalaAvailability();
+            } catch (error) {
+                console.error('Error cargando asignaciones:', error);
+            }
+        }
+
+        function updateSalaAvailability() {
+            const now = new Date();
+            const diaActual = DIAS_SEMANA_ES[now.getDay()];
+            const currentTime = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+
+            const salaSelect = document.getElementById('salaIngreso');
+            const options = Array.from(salaSelect.options);
+
+            options.forEach(opt => {
+                const salaName = opt.value;
+                if (!salaName) return;
+
+                // Buscar si hay una clase ahora en esta sala
+                const ocupado = assignmentsCache.find(h =>
+                    h.laboratorio === salaName &&
+                    h.dia_semana === diaActual &&
+                    currentTime >= h.hora_inicio &&
+                    currentTime < h.hora_fin
+                );
+
+                if (ocupado) {
+                    opt.disabled = true;
+                    if (!opt.textContent.includes('(Ocupado)')) {
+                        opt.textContent = `${opt.textContent} (Ocupado por ${ocupado.docente})`;
+                    }
+                } else {
+                    opt.disabled = false;
+                    // Limpiar etiqueta si ya no está ocupado
+                    opt.textContent = opt.textContent.split(' (Ocupado')[0];
+                }
+            });
+        }
+
+        function verificarFormulario() {
+            const doc = document.getElementById('documentoIngreso').value.trim();
+            const nombre = document.getElementById('nombreIngreso').value.trim();
+            const sala = document.getElementById('salaIngreso').value;
+            const equipo = document.getElementById('equipoIngreso').value;
+
+            const btn = document.getElementById('btnRegistrarIngreso');
+            btn.disabled = !(doc && nombre && sala && equipo);
+        }
+
+        // Escuchar cambios en equipo
+        document.addEventListener('change', function (e) {
+            if (e.target.id === 'equipoIngreso') {
+                verificarFormulario();
+            }
+        });
+
+        async function registrarIngreso(event) {
+            event.preventDefault();
+
+            const session = getSession();
+            const documento = document.getElementById('documentoIngreso').value.trim();
+            const nombre = document.getElementById('nombreIngreso').value.trim();
+            const programa = document.getElementById('programaIngreso').value.trim();
+            const sala = document.getElementById('salaIngreso').value;
+            const equipo = document.getElementById('equipoIngreso').value;
+            const mensajeDiv = document.getElementById('mensajeIngreso');
+
+            if (!documento || !nombre || !sala || !equipo) {
+                mensajeDiv.innerHTML = '<p class="error">Por favor complete todos los campos</p>';
+                return;
+            }
+
+            // Validación final de disponibilidad
+            const now = new Date();
+            const diaActual = DIAS_SEMANA_ES[now.getDay()];
+            const currentTime = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+            const ocupadoFinal = assignmentsCache.find(h =>
+                h.laboratorio === sala &&
+                h.dia_semana === diaActual &&
+                currentTime >= h.hora_inicio &&
+                currentTime < h.hora_fin
+            );
+
+            if (ocupadoFinal) {
+                alert(`Error: El ${sala} está ocupado por la clase de ${ocupadoFinal.docente} en este horario.`);
+                updateSalaAvailability(); // Actualizar el select para reflejarlo
+                return;
+            }
+
+            try {
+                const response = await fetch(API_URL + '/ingresos-laboratorio', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        estudiante_id: estudianteEncontrado ? estudianteEncontrado.id : null,
+                        monitor_id: session ? session.id : null,
+                        documento,
+                        nombre_completo: nombre,
+                        programa_academico: programa,
+                        sala,
+                        equipo
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    mensajeDiv.innerHTML = '<p class="success">✅ ' + data.message + '</p>';
+                    // Limpiar formulario
+                    document.getElementById('formIngreso').reset();
+                    limpiarEstudiante();
+                    document.getElementById('equipoIngreso').innerHTML = '<option value="">-- Primero seleccione un laboratorio --</option>';
+                    document.getElementById('equipoIngreso').disabled = true;
+                    // Recargar tabla
+                    cargarIngresos();
+                    // Limpiar mensaje después de 3 segundos
+                    setTimeout(() => { mensajeDiv.innerHTML = ''; }, 3000);
+                } else {
+                    mensajeDiv.innerHTML = '<p class="error">❌ ' + data.message + '</p>';
+                }
+            } catch (error) {
+                mensajeDiv.innerHTML = '<p class="error">❌ Error de conexión</p>';
+            }
+        }
+
+        function descargarPlantillaIngresos() {
+            let csvContent = '\uFEFFdocumento,nombre_completo,programa_academico,sala,equipo,fecha,hora_ingreso,hora_salida\n';
+            csvContent += '12345678,Juan Perez,INGENIERIA DE SISTEMAS,LABORATORIO N°01,EQUIPO 01,2026-03-01,08:30,10:30';
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'plantilla_ingresos_laboratorio.csv';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        async function cargarCSVIngresos(input) {
+            const archivo = input.files[0];
+            if (!archivo) return;
+            const mensajeDiv = document.getElementById('mensajeCSVIngresos');
+            if (!archivo.name.endsWith('.csv')) {
+                mensajeDiv.innerHTML = '<p class="error">El archivo debe ser CSV</p>';
+                return;
+            }
+            mensajeDiv.innerHTML = '<p style="color: blue;">Procesando archivo...</p>';
+            try {
+                const texto = await new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = e => resolve(e.target.result);
+                    reader.onerror = e => reject(e);
+                    reader.readAsText(archivo, 'UTF-8');
+                });
+                const lineas = texto.split('\n');
+                let inicioDatos = -1;
+                for (let i = 0; i < lineas.length; i++) {
+                    if (lineas[i].trim().toLowerCase().includes('documento,nombre_completo')) {
+                        inicioDatos = i + 1;
+                        break;
+                    }
+                }
+
+                if (inicioDatos === -1) {
+                    mensajeDiv.innerHTML = '<p class="error">No se encontró la cabecera del CSV (documento,nombre_completo...)</p>';
+                    return;
+                }
+
+                // Función para normalizar hora (eliminar AM/PM y convertir a formato 24h)
+                function normalizarHora(horaStr) {
+                    if (!horaStr) return null;
+                    horaStr = horaStr.trim();
+                    
+                    // Si ya está en formato HH:MM simple
+                    if (/^\d{1,2}:\d{2}$/.test(horaStr)) {
+                        const [h, m] = horaStr.split(':');
+                        return `${h.padStart(2, '0')}:${m}`;
+                    }
+                    
+                    // Si tiene formato con AM/PM (ej: "11:09:00 a. m." o "4:30:30 p. m.")
+                    const match = horaStr.match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*([ap])\.\s*m\./i);
+                    if (match) {
+                        let horas = parseInt(match[1]);
+                        const minutos = match[2];
+                        const periodo = match[3].toLowerCase();
+                        
+                        // Convertir a formato 24 horas
+                        if (periodo === 'p' && horas !== 12) {
+                            horas += 12;
+                        } else if (periodo === 'a' && horas === 12) {
+                            horas = 0;
+                        }
+                        
+                        return `${horas.toString().padStart(2, '0')}:${minutos}`;
+                    }
+                    
+                    // Si tiene formato HH:MM:SS, quitar los segundos
+                    if (/^\d{1,2}:\d{2}:\d{2}$/.test(horaStr)) {
+                        const [h, m] = horaStr.split(':');
+                        return `${h.padStart(2, '0')}:${m}`;
+                    }
+                    
+                    console.error('❌ Formato de hora no reconocido:', horaStr);
+                    return null;
+                }
+
+                // Función para convertir fecha a formato YYYY-MM-DD
+                function normalizarFecha(fechaStr) {
+                    if (!fechaStr) return null;
+                    fechaStr = fechaStr.trim();
+                    
+                    // Si ya está en formato YYYY-MM-DD
+                    if (/^\d{4}-\d{2}-\d{2}$/.test(fechaStr)) {
+                        // Validar que sea una fecha válida
+                        const [anio, mes, dia] = fechaStr.split('-').map(Number);
+                        if (mes < 1 || mes > 12 || dia < 1 || dia > 31) {
+                            console.error('❌ Fecha inválida:', fechaStr);
+                            return null;
+                        }
+                        return fechaStr;
+                    }
+                    
+                    // Si tiene formato incorrecto como 2026-03-013 (día con 3 dígitos)
+                    if (/^\d{4}-\d{2}-\d{3}$/.test(fechaStr)) {
+                        console.error('❌ Formato de fecha incorrecto (día con 3 dígitos):', fechaStr);
+                        return null;
+                    }
+                    
+                    // Si está en formato D/MM/YYYY o DD/MM/YYYY (con día de 1 o 2 dígitos)
+                    if (/^\d{1,2}\/\d{2}\/\d{4}$/.test(fechaStr)) {
+                        const [dia, mes, anio] = fechaStr.split('/');
+                        return `${anio}-${mes.padStart(2, '0')}-${dia.padStart(2, '0')}`;
+                    }
+                    
+                    // Si está en formato DD/MM/YYYY
+                    if (/^\d{2}\/\d{2}\/\d{4}$/.test(fechaStr)) {
+                        const [dia, mes, anio] = fechaStr.split('/');
+                        return `${anio}-${mes.padStart(2, '0')}-${dia.padStart(2, '0')}`;
+                    }
+                    
+                    // Si está en formato MM/DD/YYYY (formato US)
+                    if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(fechaStr)) {
+                        const partes = fechaStr.split('/');
+                        // Asumir DD/MM/YYYY si el primer número es > 12
+                        if (parseInt(partes[0]) > 12) {
+                            const [dia, mes, anio] = partes;
+                            return `${anio}-${mes.padStart(2, '0')}-${dia.padStart(2, '0')}`;
+                        } else {
+                            // Asumir MM/DD/YYYY
+                            const [mes, dia, anio] = partes;
+                            return `${anio}-${mes.padStart(2, '0')}-${dia.padStart(2, '0')}`;
+                        }
+                    }
+                    
+                    console.error('❌ Formato de fecha no reconocido:', fechaStr);
+                    return null;
+                }
+
+                const ingresos = [];
+                for (let i = inicioDatos; i < lineas.length; i++) {
+                    const linea = lineas[i].trim();
+                    if (!linea) continue;
+                    const p = linea.split(',').map(v => v.trim());
+                    if (p.length >= 7) {
+                        const fechaNormalizada = normalizarFecha(p[5]);
+                        const horaIngresoNormalizada = normalizarHora(p[6]);
+                        const horaSalidaNormalizada = p[7] ? normalizarHora(p[7]) : null;
+                        
+                        if (!fechaNormalizada) {
+                            console.warn('⚠️ Registro ignorado por fecha inválida:', p[0], p[5]);
+                            continue;
+                        }
+                        if (!horaIngresoNormalizada) {
+                            console.warn('⚠️ Registro ignorado por hora de ingreso inválida:', p[0], p[6]);
+                            continue;
+                        }
+                        
+                        ingresos.push({
+                            documento: p[0],
+                            nombre_completo: p[1],
+                            programa_academico: p[2],
+                            sala: p[3],
+                            equipo: p[4],
+                            fecha: fechaNormalizada,
+                            hora_ingreso: horaIngresoNormalizada,
+                            hora_salida: horaSalidaNormalizada
+                        });
+                    }
+                }
+                if (ingresos.length === 0) {
+                    mensajeDiv.innerHTML = '<p class="error">No se encontraron registros válidos</p>';
+                    return;
+                }
+
+                let exitosos = 0, fallidos = 0;
+                const detallesFallidos = [];
+                const session = getSession();
+
+                console.log('📊 Iniciando carga de', ingresos.length, 'registros');
+
+                for (const ing of ingresos) {
+                    try {
+                        console.log('📝 Procesando:', ing.documento, 'Fecha:', ing.fecha);
+                        const payload = { ...ing, monitor_id: session ? session.id : null };
+                        const response = await fetch(API_URL + '/ingresos-laboratorio', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        const data = await response.json();
+                        if (data.success) {
+                            exitosos++;
+                            console.log('✅ Exitoso:', ing.documento);
+                        } else {
+                            fallidos++;
+                            detallesFallidos.push({ doc: ing.documento, fecha: ing.fecha, msg: data.message });
+                            console.log('❌ Fallido:', ing.documento, data.message);
+                        }
+                    } catch (e) {
+                        fallidos++;
+                        detallesFallidos.push({ doc: ing.documento, fecha: ing.fecha, msg: 'Error de conexión' });
+                        console.error('❌ Error:', ing.documento, e);
+                    }
+                }
+
+                let msgFinal = `<p class="success">✅ Importación finalizada: ${exitosos} exitosos</p>`;
+                if (fallidos > 0) {
+                    msgFinal += `<p class="error">❌ Fallidos: ${fallidos}</p>`;
+                    msgFinal += `<div style="max-height: 150px; overflow-y: auto; font-size: 0.8rem; border: 1px solid #ddd; padding: 10px; margin-top: 10px;">`;
+                    detallesFallidos.forEach(f => {
+                        msgFinal += `<div>Doc: ${f.doc} | Fecha: ${f.fecha} | ${f.msg}</div>`;
+                    });
+                    msgFinal += `</div>`;
+                }
+                
+                // Limpiar filtro de fecha para mostrar todos los registros
+                const filtroFecha = document.getElementById('filtroFecha');
+                if (filtroFecha) filtroFecha.value = '';
+                
+                msgFinal += `<p style="color: #2563eb; margin-top: 10px; font-size: 0.9rem;">💡 Se limpió el filtro de fecha para mostrar todos los registros. Use los filtros de fecha o periodo para ver registros específicos.</p>`;
+                mensajeDiv.innerHTML = msgFinal;
+                cargarIngresos();
+            } catch (error) {
+                mensajeDiv.innerHTML = '<p class="error">Error procesando archivo: ' + error.message + '</p>';
+            }
+            input.value = '';
+        }
+
+        // ===== Helper AM/PM =====
+        function formatAMPM(time24) {
+            if (!time24) return '';
+            const [hours, minutes] = time24.split(':');
+            let h = parseInt(hours, 10);
+            const ampm = h >= 12 ? 'PM' : 'AM';
+            h = h % 12;
+            h = h ? h : 12;
+            return `${h.toString().padStart(2, '0')}:${minutes} ${ampm}`;
+        }
+
+        async function checkMonitorTurno() {
+            const session = getSession();
+            if (!session) return;
+
+            try {
+                const response = await fetch(API_URL + '/asistencia/hoy/' + session.id);
+                const data = await response.json();
+
+                const registros = data.registros || [];
+                let tieneTurnoActivo = false;
+
+                if (registros.length > 0) {
+                    const ultimoRegistro = registros[0];
+                    if (ultimoRegistro.hora_salida == null) {
+                        tieneTurnoActivo = true;
+                    }
+                }
+
+                if (!tieneTurnoActivo) {
+                    // Bloquear formulario
+                    document.getElementById('formIngreso').style.opacity = '0.5';
+                    document.getElementById('formIngreso').style.pointerEvents = 'none';
+
+                    const header = document.getElementById('formToggleHeader');
+                    if (header) {
+                        header.innerHTML = '<span style="color:var(--danger, #ef4444);">⚠️ Turno Inactivo: Registra tu entrada en el Dashboard primero</span>';
+                        header.onclick = null;
+                        header.style.cursor = 'default';
+
+                        document.getElementById('formBody').classList.add('hidden');
+                    }
+                }
+            } catch (error) {
+                console.error('Error checking turno:', error);
+            }
+        }
+
+        async function cargarIngresos() {
+            try {
+                const fecha = document.getElementById('filtroFecha')?.value || '';
+                const periodo = document.getElementById('filtroPeriodo')?.value || '';
+                const url = fecha
+                    ? (API_URL + '/ingresos-laboratorio?fecha=' + encodeURIComponent(fecha))
+                    : (API_URL + '/ingresos-laboratorio');
+                const response = await fetch(url);
+                todosIngresos = await response.json();
+
+                // Actualizar título de la tabla
+                const titulo = document.getElementById('tituloTabla');
+                if (titulo) {
+                    const hoy = new Date().toISOString().split('T')[0];
+                    if (fecha) {
+                        if (fecha === hoy) {
+                            titulo.textContent = '📑 Ingresos Registrados Hoy';
+                        } else {
+                            titulo.textContent = `📑 Ingresos Registrados el ${fecha}`;
+                        }
+                    } else if (periodo) {
+                        titulo.textContent = `📑 Ingresos Registrados en el periodo ${periodo}`;
+                    } else {
+                        titulo.textContent = '📑 Ingresos Registrados';
+                    }
+                }
+
+                paginaActualIngresos = 1;
+                aplicarFiltros(false);
+            } catch (error) {
+                console.error('Error cargando ingresos:', error);
+                const tbody = document.getElementById('ingresosTableBody');
+                tbody.innerHTML = '<tr><td colspan="10" class="empty-state">Error al cargar ingresos</td></tr>';
+            }
+        }
+
+        async function vaciarHistorial() {
+            const session = getSession();
+            if (!session || session.rol !== 'admin') return;
+
+            if (!confirm('⚠️ ¿ESTÁS SEGURO? Esta acción eliminará TODO el historial de ingresos de forma permanente. No se puede deshacer.')) return;
+            if (!confirm('¿Confirma nuevamente que desea ELIMINAR TODO EL HISTORIAL?')) return;
+
+            try {
+                const response = await fetch(API_URL + '/ingresos-laboratorio/vaciar', { method: 'DELETE' });
+                const data = await response.json();
+                if (data.success) {
+                    alert(data.message);
+                    cargarIngresos();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (error) {
+                alert('Error al vaciar historial');
+            }
+        }
+
+        function initPeriodoSelect() {
+            const select = document.getElementById('filtroPeriodo');
+            if (!select) return;
+            select.innerHTML = '';
+            const optTodos = document.createElement('option');
+            optTodos.value = '';
+            optTodos.textContent = 'Todos los periodos';
+            select.appendChild(optTodos);
+
+            const anioInicio = 2024;
+            const ahora = new Date();
+            const anioActual = ahora.getFullYear();
+            const mesActual = ahora.getMonth() + 1;
+            const semestreActual = mesActual <= 6 ? 1 : 2;
+
+            for (let anio = anioInicio; anio <= anioActual; anio++) {
+                const maxSemestre = (anio === anioActual) ? semestreActual : 2;
+                for (let sem = 1; sem <= maxSemestre; sem++) {
+                    const valor = `${anio}-${sem}`;
+                    const opt = document.createElement('option');
+                    opt.value = valor;
+                    opt.textContent = valor;
+                    select.appendChild(opt);
+                }
+            }
+        }
+
+        async function onCambioPeriodo() {
+            const select = document.getElementById('filtroPeriodo');
+            const periodo = select ? select.value : '';
+            const fechaInput = document.getElementById('filtroFecha');
+            if (fechaInput) {
+                fechaInput.value = '';
+            }
+            paginaActualIngresos = 1;
+            if (periodo) {
+                await cargarIngresosPorPeriodo(periodo);
+            } else {
+                await cargarIngresos();
+            }
+        }
+
+        async function cargarIngresosPorPeriodo(periodo) {
+            if (!periodo) {
+                await cargarIngresos();
+                return;
+            }
+
+            const partes = periodo.split('-');
+            if (partes.length !== 2) {
+                await cargarIngresos();
+                return;
+            }
+
+            const anio = parseInt(partes[0], 10);
+            const sem = partes[1];
+            if (!anio || (sem !== '1' && sem !== '2')) {
+                await cargarIngresos();
+                return;
+            }
+
+            const inicio = new Date(anio, sem === '1' ? 0 : 6, 1); // enero=0, julio=6
+            const fin = new Date(anio, sem === '1' ? 5 : 11, sem === '1' ? 30 : 31); // junio(5)/diciembre(11)
+
+            let fechaCursor = new Date(inicio.getTime());
+            const acumulados = [];
+
+            while (fechaCursor <= fin) {
+                const yyyy = fechaCursor.getFullYear();
+                const mm = String(fechaCursor.getMonth() + 1).padStart(2, '0');
+                const dd = String(fechaCursor.getDate()).padStart(2, '0');
+                const fechaStr = `${yyyy}-${mm}-${dd}`;
+                try {
+                    const resp = await fetch(API_URL + '/ingresos-laboratorio?fecha=' + encodeURIComponent(fechaStr));
+                    const datosDia = await resp.json();
+                    if (Array.isArray(datosDia) && datosDia.length > 0) {
+                        acumulados.push(...datosDia);
+                    }
+                } catch (e) {
+                    console.error('Error cargando ingresos para fecha', fechaStr, e);
+                }
+                fechaCursor.setDate(fechaCursor.getDate() + 1);
+            }
+
+            // Evitar duplicados por id si el backend los repite
+            const porId = new Map();
+            acumulados.forEach(ing => {
+                if (ing && ing.id != null) {
+                    porId.set(ing.id, ing);
+                }
+            });
+            todosIngresos = Array.from(porId.values());
+
+            // Actualizar título
+            const titulo = document.getElementById('tituloTabla');
+            if (titulo) {
+                titulo.textContent = `📑 Ingresos Registrados en el periodo ${periodo}`;
+            }
+
+            aplicarFiltros(false);
+        }
+
+        function aplicarFiltros(resetPagina) {
+            const periodo = document.getElementById('filtroPeriodo')?.value || '';
+            if (!Array.isArray(todosIngresos)) {
+                ingresosFiltrados = [];
+            } else {
+                ingresosFiltrados = todosIngresos.filter(ing => coincideConPeriodo(ing, periodo));
+            }
+            if (resetPagina) {
+                paginaActualIngresos = 1;
+            }
+            renderIngresosTabla();
+        }
+
+        function coincideConPeriodo(ingreso, periodo) {
+            if (!periodo) return true;
+            if (!ingreso || !ingreso.fecha) return false;
+            const partes = periodo.split('-');
+            if (partes.length !== 2) return true;
+            const anio = partes[0];
+            const sem = partes[1];
+            let inicio, fin;
+            if (sem === '1') {
+                inicio = `${anio}-01-01`;
+                fin = `${anio}-06-30`;
+            } else {
+                inicio = `${anio}-07-01`;
+                fin = `${anio}-12-31`;
+            }
+            return ingreso.fecha >= inicio && ingreso.fecha <= fin;
+        }
+
+        function renderIngresosTabla() {
+            const tbody = document.getElementById('ingresosTableBody');
+            const esAdmin = (getSession() && getSession().rol === 'admin');
+            const thAcciones = document.getElementById('thAcciones');
+            if (thAcciones) thAcciones.style.display = esAdmin ? '' : 'none';
+
+            if (!ingresosFiltrados || ingresosFiltrados.length === 0) {
+                const colspan = esAdmin ? 10 : 9;
+                const fecha = document.getElementById('filtroFecha')?.value || '';
+                const periodo = document.getElementById('filtroPeriodo')?.value || '';
+                const hoy = new Date().toISOString().split('T')[0];
+                let mensajeVacio = 'No hay ingresos registrados';
+                if (fecha) {
+                    if (fecha === hoy) {
+                        mensajeVacio = 'No hay ingresos registrados hoy';
+                    } else {
+                        mensajeVacio = `No hay ingresos registrados en la fecha ${fecha}`;
+                    }
+                } else if (periodo) {
+                    mensajeVacio = `No hay ingresos registrados en el periodo ${periodo}`;
+                }
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="${colspan}" class="empty-state">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" style="width:48px;height:48px;opacity:0.4;margin-bottom:12px;">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+                            </svg>
+                            <p>${mensajeVacio}</p>
+                        </td>
+                    </tr>`;
+                document.getElementById('paginacionIngresos').innerHTML = '';
+                return;
+            }
+
+            const total = ingresosFiltrados.length;
+            const inicio = (paginaActualIngresos - 1) * ingresosPorPagina;
+            const fin = inicio + ingresosPorPagina;
+            const pagina = ingresosFiltrados.slice(inicio, fin);
+
+            tbody.innerHTML = pagina.map(ing => {
+                let salidaHTML;
+                let horasEnLab = '<span style="color:var(--text-secondary);">-</span>';
+
+                if (ing.hora_salida) {
+                    salidaHTML = `<div class="salida-cell" id="salidaCell_${ing.id}">
+                        <span class="salida-registrada">${formatAMPM(ing.hora_salida)}</span>
+                    </div>`;
+
+                    // Calcular horas en lab
+                    const [h1, m1] = ing.hora_ingreso.split(':').map(Number);
+                    const [h2, m2] = ing.hora_salida.split(':').map(Number);
+                    let horas = h2 - h1;
+                    let minutos = m2 - m1;
+                    if (minutos < 0) { horas -= 1; minutos += 60; }
+                    const tiepoTexto = [];
+                    if (horas > 0) tiepoTexto.push(`${horas}h`);
+                    if (minutos > 0) tiepoTexto.push(`${minutos}m`);
+                    if (tiepoTexto.length === 0) tiepoTexto.push('0m');
+                    horasEnLab = `<span style="font-weight:600;color:var(--primary);">${tiepoTexto.join(' ')}</span>`;
+                } else {
+                    salidaHTML = '<button class="btn-salida" onclick="registrarSalida(' + ing.id + ')">🕐 Registrar Salida</button>';
+                }
+
+                const acciones = esAdmin ? `
+                    <button class="btn-editar-salida" onclick="abrirModalEditarIngreso(${ing.id})">✏️ Editar</button>
+                    <button class="action-btn btn-delete" onclick="eliminarIngreso(${ing.id})">Eliminar</button>
+                ` : '';
+                return `<tr>
+                    <td>${ing.documento}</td>
+                    <td>${ing.nombre_completo}</td>
+                    <td>${ing.programa_academico}</td>
+                    <td>${ing.sala}</td>
+                    <td>${ing.equipo}</td>
+                    <td>${ing.fecha}</td>
+                    <td>${formatAMPM(ing.hora_ingreso)}</td>
+                    <td>${salidaHTML}</td>
+                    <td>${horasEnLab}</td>
+                    ${esAdmin ? `<td>${acciones}</td>` : ''}
+                </tr>`;
+            }).join('');
+
+            // Render paginación
+            const totalPaginas = Math.ceil(total / ingresosPorPagina);
+            const pag = document.getElementById('paginacionIngresos');
+            let html = `<span style="margin-right: 15px; color: #666;">Total: ${total} ingresos</span>`;
+            html += `<button onclick="cambiarPaginaIngresos(-1)" ${paginaActualIngresos === 1 ? 'disabled' : ''} style="margin: 0 5px; padding: 5px 10px;">◀ Anterior</button>`;
+            html += `<span style="margin: 0 10px;">Página ${paginaActualIngresos} de ${totalPaginas}</span>`;
+            html += `<button onclick="cambiarPaginaIngresos(1)" ${paginaActualIngresos === totalPaginas ? 'disabled' : ''} style="margin: 0 5px; padding: 5px 10px;">Siguiente ▶</button>`;
+            pag.innerHTML = html;
+        }
+
+        function cambiarPaginaIngresos(delta) {
+            const totalPaginas = Math.ceil((ingresosFiltrados?.length || 0) / ingresosPorPagina);
+            const nueva = paginaActualIngresos + delta;
+            if (nueva >= 1 && nueva <= totalPaginas) {
+                paginaActualIngresos = nueva;
+                renderIngresosTabla();
+            }
+        }
+
+        async function registrarSalida(id) {
+            try {
+                const response = await fetch(API_URL + '/ingresos-laboratorio/' + id + '/salida', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    cargarIngresos();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (error) {
+                alert('Error al registrar salida');
+            }
+        }
+
+        function mostrarEditarSalida(id, horaActual) {
+            const cell = document.getElementById('salidaCell_' + id);
+            if (!cell) return;
+            cell.innerHTML = `<div class="editar-salida-form">
+                <input type="time" id="nuevaSalida_${id}" value="${horaActual}">
+                <button class="btn-guardar-salida" onclick="guardarSalida(${id})">✅ Guardar</button>
+                <button class="btn-cancelar-salida" onclick="cargarIngresos()">✖</button>
+            </div>`;
+            document.getElementById('nuevaSalida_' + id).focus();
+        }
+
+        async function guardarSalida(id) {
+            const nuevaHora = document.getElementById('nuevaSalida_' + id).value;
+            if (!nuevaHora) {
+                alert('Debe seleccionar una hora');
+                return;
+            }
+            try {
+                const response = await fetch(API_URL + '/ingresos-laboratorio/' + id + '/corregir-salida', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ hora_salida: nuevaHora })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    cargarIngresos();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (error) {
+                alert('Error al corregir salida');
+            }
+        }
+
+        async function eliminarIngreso(id) {
+            const session = getSession();
+            if (!session || session.rol !== 'admin') return;
+            if (!confirm('¿Seguro que desea eliminar este ingreso?')) return;
+            try {
+                const response = await fetch(API_URL + '/ingresos-laboratorio/' + id, { method: 'DELETE' });
+                const data = await response.json();
+                if (data.success) {
+                    cargarIngresos();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (error) {
+                alert('Error al eliminar ingreso');
+            }
+        }
+
+        function abrirModalEditarIngreso(id) {
+            const ing = todosIngresos.find(i => i.id === id);
+            if (!ing) return;
+            document.getElementById('editIngId').value = ing.id;
+            document.getElementById('editIngDocumento').value = ing.documento || '';
+            document.getElementById('editIngNombre').value = ing.nombre_completo || '';
+            document.getElementById('editIngPrograma').value = ing.programa_academico || '';
+            document.getElementById('editIngSala').value = ing.sala || '';
+            document.getElementById('editIngEquipo').value = ing.equipo || '';
+            document.getElementById('editIngFecha').value = ing.fecha || '';
+            document.getElementById('editIngEntrada').value = ing.hora_ingreso || '';
+            document.getElementById('editIngSalida').value = ing.hora_salida || '';
+            document.getElementById('modalEditIngreso').style.display = 'flex';
+        }
+
+        function cerrarModalEditarIngreso() {
+            document.getElementById('modalEditIngreso').style.display = 'none';
+        }
+
+        async function guardarEditarIngreso(e) {
+            e.preventDefault();
+            const id = document.getElementById('editIngId').value;
+            const body = {
+                documento: document.getElementById('editIngDocumento').value.trim(),
+                nombre_completo: document.getElementById('editIngNombre').value.trim(),
+                programa_academico: document.getElementById('editIngPrograma').value.trim(),
+                sala: document.getElementById('editIngSala').value,
+                equipo: document.getElementById('editIngEquipo').value,
+                fecha: document.getElementById('editIngFecha').value,
+                hora_ingreso: document.getElementById('editIngEntrada').value,
+                hora_salida: document.getElementById('editIngSalida').value || null
+            };
+            try {
+                const resp = await fetch(API_URL + '/ingresos-laboratorio/' + id + '/editar', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                const data = await resp.json();
+                if (data.success) {
+                    cerrarModalEditarIngreso();
+                    cargarIngresos();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (error) {
+                alert('Error al guardar cambios');
+            }
+        }
+
+        document.addEventListener('click', function(e) {
+            const modal = document.getElementById('modalEditIngreso');
+            if (modal && e.target === modal) cerrarModalEditarIngreso();
+        });
+
+        function exportarIngresosExcel() {
+            const datos = (ingresosFiltrados && ingresosFiltrados.length) ? ingresosFiltrados : todosIngresos;
+            if (!datos || !datos.length) {
+                alert('No hay datos para exportar.');
+                return;
+            }
+            const filas = datos.map(ing => ({
+                Documento: ing.documento,
+                'Nombre Completo': ing.nombre_completo,
+                Programa: ing.programa_academico,
+                Sala: ing.sala,
+                Equipo: ing.equipo,
+                Fecha: ing.fecha,
+                'Hora Ingreso': ing.hora_ingreso,
+                'Hora Salida': ing.hora_salida || ''
+            }));
+            const ws = XLSX.utils.json_to_sheet(filas);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Ingresos');
+            const hoy = new Date();
+            const nombre = `ingresos_laboratorio_${hoy.getFullYear()}-${(hoy.getMonth() + 1).toString().padStart(2, '0')}-${hoy.getDate().toString().padStart(2, '0')}.xlsx`;
+            XLSX.writeFile(wb, nombre);
+        }
+    </script>
+
+    <!-- Modal Editar Ingreso Completo -->
+    <div id="modalEditIngreso" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000; align-items:center; justify-content:center;">
+        <div style="background:#fff; border-radius:12px; padding:0; max-width:560px; width:95%; max-height:90vh; overflow-y:auto; box-shadow:0 10px 40px rgba(0,0,0,0.2);">
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:20px; border-bottom:1px solid #eee;">
+                <h2 style="margin:0; font-size:1.3rem;">✏️ Editar Ingreso</h2>
+                <button onclick="cerrarModalEditarIngreso()" style="background:none; border:none; font-size:26px; cursor:pointer; color:#666;">&times;</button>
+            </div>
+            <form onsubmit="guardarEditarIngreso(event)" style="padding:20px;">
+                <input type="hidden" id="editIngId">
+                <div class="form-row-ingreso">
+                    <div class="form-group-ingreso">
+                        <label>Documento</label>
+                        <input type="text" id="editIngDocumento" required>
+                    </div>
+                    <div class="form-group-ingreso">
+                        <label>Nombre Completo</label>
+                        <input type="text" id="editIngNombre" required>
+                    </div>
+                </div>
+                <div class="form-row-ingreso">
+                    <div class="form-group-ingreso" style="grid-column:1/-1;">
+                        <label>Programa Académico</label>
+                        <input type="text" id="editIngPrograma">
+                    </div>
+                </div>
+                <div class="form-row-ingreso">
+                    <div class="form-group-ingreso">
+                        <label>Sala</label>
+                        <select id="editIngSala" required>
+                            <option value="LABORATORIO N°01">LABORATORIO N°01</option>
+                            <option value="LABORATORIO N°02">LABORATORIO N°02</option>
+                            <option value="LABORATORIO N°03">LABORATORIO N°03</option>
+                            <option value="LABORATORIO N°04">LABORATORIO N°04</option>
+                            <option value="LABORATORIO N°05">LABORATORIO N°05</option>
+                            <option value="LABORATORIO N°06">LABORATORIO N°06</option>
+                            <option value="LABORATORIO N°07">LABORATORIO N°07</option>
+                            <option value="LABORATORIO N°08">LABORATORIO N°08</option>
+                        </select>
+                    </div>
+                    <div class="form-group-ingreso">
+                        <label>Equipo</label>
+                        <input type="text" id="editIngEquipo" required placeholder="Ej: EQUIPO 01">
+                    </div>
+                </div>
+                <div class="form-row-ingreso">
+                    <div class="form-group-ingreso">
+                        <label>Fecha</label>
+                        <input type="date" id="editIngFecha" required>
+                    </div>
+                    <div class="form-group-ingreso">
+                        <label>Hora Ingreso</label>
+                        <input type="time" id="editIngEntrada" required>
+                    </div>
+                </div>
+                <div class="form-row-ingreso">
+                    <div class="form-group-ingreso">
+                        <label>Hora Salida <span style="color:#888; font-weight:400;">(opcional)</span></label>
+                        <input type="time" id="editIngSalida">
+                    </div>
+                </div>
+                <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px;">
+                    <button type="button" onclick="cerrarModalEditarIngreso()" class="btn-editar-salida" style="padding:10px 20px; font-size:0.95rem;">Cancelar</button>
+                    <button type="submit" class="btn-registrar-ingreso">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+src/config/.env
+.env
+
+# Database
+src/monitores.db
+*.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# OS
+Thumbs.db
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Build outputs
+dist/
+build/
+
+# Temporary files
+.qodo/
+tmp/
+temp/
+
+# Docker
+backups/
+*.tar.gz
+docker-compose.override.yml
+data/

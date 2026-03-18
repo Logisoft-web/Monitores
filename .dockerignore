@@ -1,0 +1,59 @@
+# Dependencias (se instalan en el build)
+node_modules/
+
+# Archivos de entorno
+.env
+.env.*
+
+# Git
+.git/
+.gitignore
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Docker
+Dockerfile
+docker-compose*.yml
+.dockerignore
+
+# Testing
+test/
+tests/
+*.test.js
+*.spec.js
+coverage/
+
+# Temporales y logs
+tmp/
+temp/
+*.log
+npm-debug.log*
+
+# Sistema
+Thumbs.db
+
+# CI/CD
+.github/
+.gitlab-ci.yml
+
+# Scripts de desarrollo
+*.bat
+*.sh
+
+# Carpetas específicas
+.qodo/
+.claude/
+docs/
+
+# Base de datos (se crea en runtime)
+*.db
+*.sqlite*
+
+# Backups
+backups/
+*.tar.gz

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control de Monitores - Login</title>
+    <link rel="icon" type="image/jpeg" href="icon.jpeg">
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        body { margin: 0; overflow: hidden; }
+
+        #waveCanvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+        }
+
+        .login-container {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent !important;
+        }
+
+        .login-box {
+            background: rgba(255,255,255,0.55) !important;
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255,255,255,0.7) !important;
+            box-shadow: 0 8px 32px rgba(160,140,220,0.18) !important;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="waveCanvas"></canvas>
+
+    <div class="login-container">
+        <div class="login-box">
+            <div class="login-logo">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>
+                <h1>Control de Monitores</h1>
+                <p>Laboratorios de Informática</p>
+            </div>
+
+            <div id="loginError" class="alert alert-error hidden">
+                Usuario o contraseña incorrectos
+            </div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">Usuario</label>
+                    <input type="text" id="username" name="username" placeholder="Ingrese su usuario" required autocomplete="username">
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Contraseña</label>
+                    <input type="password" id="password" name="password" placeholder="Ingrese su contraseña" required autocomplete="current-password">
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Iniciar Sesión
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script>
+    (function() {
+        const canvas = document.getElementById('waveCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Paleta pastel inspirada en la imagen
+        const COLORS = [
+            { r: 200, g: 185, b: 240 }, // lavanda
+            { r: 180, g: 200, b: 245 }, // azul pastel
+            { r: 220, g: 195, b: 245 }, // lila
+            { r: 195, g: 215, b: 250 }, // celeste
+            { r: 235, g: 210, b: 245 }, // rosa lavanda
+        ];
+
+        let W, H, t = 0;
+
+        function resize() {
+            W = canvas.width  = window.innerWidth;
+            H = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        // Definición de ondas: cada una tiene amplitud, frecuencia, velocidad, color y opacidad
+        // speed = radianes por frame (60fps) — valores pequeños = muy lento
+        const waves = [
+            { amp: 0.18, freq: 0.9,  speed: 0.003, colorIdx: 0, alpha: 0.55, yBase: 0.55 },
+            { amp: 0.14, freq: 1.2,  speed: 0.004, colorIdx: 1, alpha: 0.45, yBase: 0.65 },
+            { amp: 0.20, freq: 0.7,  speed: 0.002, colorIdx: 2, alpha: 0.40, yBase: 0.45 },
+            { amp: 0.12, freq: 1.5,  speed: 0.005, colorIdx: 3, alpha: 0.35, yBase: 0.75 },
+            { amp: 0.16, freq: 1.0,  speed: 0.0035,colorIdx: 4, alpha: 0.30, yBase: 0.35 },
+        ];
+
+        // Contador propio — no depende del timestamp del navegador
+        const offsets = waves.map(() => Math.random() * Math.PI * 2);
+
+        function drawBackground() {
+            const grad = ctx.createLinearGradient(0, 0, W, H);
+            grad.addColorStop(0,   'rgb(230, 220, 255)');
+            grad.addColorStop(0.5, 'rgb(210, 220, 250)');
+            grad.addColorStop(1,   'rgb(195, 215, 245)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, W, H);
+        }
+
+        function drawWave(wave, offset) {
+            const c = COLORS[wave.colorIdx];
+            const yBase = H * wave.yBase;
+            const amp   = H * wave.amp;
+
+            ctx.beginPath();
+            ctx.moveTo(0, H);
+
+            for (let x = 0; x <= W; x += 4) {
+                const nx = x / W;
+                const y = yBase
+                    + Math.sin(nx * Math.PI * 2 * wave.freq + offset) * amp
+                    + Math.sin(nx * Math.PI * 3 * wave.freq + offset * 0.7 + 1) * amp * 0.35;
+                ctx.lineTo(x, y);
+            }
+
+            ctx.lineTo(W, H);
+            ctx.closePath();
+
+            const grad = ctx.createLinearGradient(0, yBase - amp, 0, yBase + amp);
+            grad.addColorStop(0, `rgba(${c.r},${c.g},${c.b},${wave.alpha})`);
+            grad.addColorStop(1, `rgba(${c.r},${c.g},${c.b},0)`);
+            ctx.fillStyle = grad;
+            ctx.fill();
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, W, H);
+            drawBackground();
+            waves.forEach((w, i) => {
+                offsets[i] += w.speed;
+                drawWave(w, offsets[i]);
+            });
+            requestAnimationFrame(animate);
+        }
+
+        requestAnimationFrame(animate);
+    })();
+    </script>
+</body>
+</html>
+
