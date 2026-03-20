@@ -410,30 +410,37 @@
 }
 
 /* Responsive */
-@media (max-width: 1024px) {
-    .calendario { font-size: 0.8rem; }
-    .calendario th { padding: 8px 6px; }
-    .calendario td.hora-cell { font-size: 0.7rem; }
+@media (max-width: 1280px) {
+    .calendario { font-size: 0.82rem; }
 }
 
-@media (max-width: 768px) {
-    .horario-header {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-
-    .calendario { width: 100%; }
-    .horario-item { font-size: 0.8rem; padding: 6px 8px; border-radius: 6px; }
-    .horario-item .docente, .horario-item .programa { font-size: 0.7rem; }
-    
-    .form-horario .form-row {
-        grid-template-columns: 1fr;
-    }
+@media (max-width: 1023px) {
+    .horario-container { padding: 12px; }
+    .horario-header { flex-direction: column; align-items: flex-start; }
+    .calendario { font-size: 0.78rem; }
+    .calendario th { padding: 6px 4px; font-size: 0.72rem; }
+    .calendario td.hora-cell { font-size: 0.68rem; }
+    .hora-cell, .hora-col { width: 52px; }
+    .horario-item { font-size: 0.75rem; padding: 4px 6px; }
+    .horario-item .docente, .horario-item .programa { font-size: 0.68rem; }
+    .leyenda-labs { gap: 6px; }
+    .leyenda-item { font-size: 0.75rem; }
+    .form-horario .form-row { grid-template-columns: 1fr; }
+    .modal-content-horario { width: 95%; padding: 16px; }
 }
 
-@media (max-width: 480px) {
-    .horario-item { font-size: 0.78rem; padding: 6px 8px; }
+@media (max-width: 639px) {
+    .horario-container { padding: 8px; }
+    .calendario { font-size: 0.7rem; }
+    .calendario th { padding: 4px 2px; font-size: 0.65rem; }
+    .hora-cell, .hora-col { width: 42px; font-size: 0.6rem; }
+    .horario-item { font-size: 0.68rem; padding: 3px 4px; }
     .horario-item .docente { display: none; }
+    .horario-item .programa { display: none; }
+    .leyenda-labs { gap: 4px; }
+    .leyenda-item { font-size: 0.7rem; padding: 3px 4px; }
+    .leyenda-color { width: 12px; height: 12px; }
+    .btn-agregar-horario { padding: 10px 16px; font-size: 0.9rem; }
 }
 
 /* Leyenda de colores por laboratorio */

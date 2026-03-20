@@ -68,6 +68,12 @@ function requireAuth() {
 
 // ===== Event Listeners =====
 document.addEventListener('DOMContentLoaded', function() {
+    // Menu toggle global (móvil)
+    const menuToggleBtn = document.getElementById('menuToggle');
+    if (menuToggleBtn) {
+        menuToggleBtn.addEventListener('click', toggleSidebar);
+    }
+
     const loginForm = document.getElementById('loginForm');
     
     if (loginForm) {
@@ -107,6 +113,18 @@ document.addEventListener('DOMContentLoaded', function() {
     if (sidebar) {
         if (localStorage.getItem('sidebar_collapsed') === 'true') {
             sidebar.classList.add('collapsed');
+        }
+
+        // Crear overlay una sola vez al cargar
+        if (!document.getElementById('sidebarOverlay')) {
+            const overlay = document.createElement('div');
+            overlay.id = 'sidebarOverlay';
+            overlay.className = 'sidebar-overlay';
+            overlay.addEventListener('click', () => {
+                sidebar.classList.remove('active');
+                overlay.classList.remove('active');
+            });
+            document.body.appendChild(overlay);
         }
     }
 
@@ -157,7 +175,15 @@ function setupMenuByRole() {
 
 function toggleSidebar() {
     const sidebar = document.getElementById('sidebar');
-    if (sidebar) {
+    const overlay = document.getElementById('sidebarOverlay');
+    if (!sidebar) return;
+
+    if (window.innerWidth < 1024) {
+        // Drawer mode en móvil/tablet
+        const isOpen = sidebar.classList.toggle('active');
+        if (overlay) overlay.classList.toggle('active', isOpen);
+    } else {
+        // Collapsible en desktop
         sidebar.classList.toggle('collapsed');
         localStorage.setItem('sidebar_collapsed', sidebar.classList.contains('collapsed'));
     }

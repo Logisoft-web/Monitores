@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 200" fill="none">
+
+  <!-- ===== TORRE ===== -->
+  <!-- Cara frontal -->
+  <rect x="18" y="28" width="52" height="110" rx="3" fill="#555"/>
+  <!-- Cara lateral (perspectiva) -->
+  <polygon points="70,28 88,14 88,124 70,138" fill="#444"/>
+  <!-- Tapa superior -->
+  <polygon points="18,28 70,28 88,14 36,14" fill="#666"/>
+
+  <!-- Ranura CD/bahía -->
+  <rect x="24" y="42" width="28" height="8" rx="2" fill="#fff" opacity="0.85"/>
+
+  <!-- Botón power -->
+  <circle cx="44" cy="110" r="8" fill="#fff" opacity="0.85"/>
+
+
+
+  <!-- ===== MONITOR ===== -->
+  <!-- Marco exterior -->
+  <rect x="96" y="28" width="108" height="72" rx="4" fill="#555"/>
+  <!-- Pantalla -->
+  <rect x="102" y="34" width="96" height="60" rx="2" fill="#f0f0f0"/>
+  <!-- Reflejo pantalla -->
+  <path d="M102 34 Q134 34 102 66 Z" fill="#ccc" opacity="0.5"/>
+
+  <!-- Cuello monitor -->
+  <rect x="138" y="100" width="12" height="14" rx="2" fill="#555"/>
+  <!-- Base monitor -->
+  <ellipse cx="144" cy="116" rx="22" ry="6" fill="#555"/>
+
+  <!-- ===== TECLADO ===== -->
+  <!-- Cuerpo teclado -->
+  <rect x="110" y="128" width="80" height="16" rx="3" fill="#555"/>
+  <!-- Sombra perspectiva teclado -->
+  <polygon points="110,144 190,144 196,152 104,152" fill="#3a3a3a"/>
+
+</svg>

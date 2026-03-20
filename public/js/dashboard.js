@@ -614,15 +614,7 @@ document.addEventListener('DOMContentLoaded', function() {
     setupDashboardSections();
     loadAttendanceSection();
 
-    // Menú móvil
-    const menuToggle = document.getElementById('menuToggle');
-    const sidebar = document.getElementById('sidebar');
-    
-    if (menuToggle && sidebar) {
-        menuToggle.addEventListener('click', function() {
-            sidebar.classList.toggle('active');
-        });
-    }
+    // Menú móvil — manejado por toggleSidebar() en auth.js
 });
 
 
