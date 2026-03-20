@@ -447,11 +447,23 @@
                     <form id="formIngreso" onsubmit="registrarIngreso(event)">
                         <!-- Fila 1: Documento -->
                         <div class="form-row-ingreso">
-                            <div class="form-group-ingreso">
+                            <div class="form-group-ingreso" style="display:flex; flex-direction:column; gap:6px;">
                                 <label for="documentoIngreso">Documento</label>
-                                <input type="text" id="documentoIngreso" placeholder="Ingrese el número de documento"
-                                    required>
+                                <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+                                    <input type="text" id="documentoIngreso" placeholder="Ingrese el número de documento"
+                                        required style="flex:1; min-width:180px;">
+                                    <label style="display:inline-flex; align-items:center; gap:8px; user-select:none; cursor:pointer; margin:0; white-space:nowrap;" title="Permitir ingreso aunque el laboratorio esté en clase">
+                                        <input type="checkbox" id="excepcionIngreso" style="display:none;">
+                                        <span id="excepcionSlider" style="position:relative; width:52px; height:28px; background:#e5e7eb; border-radius:999px; transition:background .2s; box-shadow:inset 0 0 0 1px #d1d5db; flex-shrink:0; cursor:pointer;">
+                                            <span style="position:absolute; top:4px; left:4px; width:20px; height:20px; background:#fff; border-radius:50%; transition:left .2s; box-shadow:0 1px 3px rgba(0,0,0,.2); display:block;" id="excepcionThumb"></span>
+                                        </span>
+                                        <span style="font-size:0.9rem; color:#d97706; font-weight:600;">Excepción</span>
+                                    </label>
+                                </div>
                                 <div class="search-status" id="searchStatus"></div>
+                                <span id="excepcionHint" style="display:none; font-size:0.82rem; color:#d97706; background:#fef3c7; padding:4px 10px; border-radius:6px; border:1px solid #fcd34d;">
+                                    ⚠️ Se permitirá el ingreso aunque el laboratorio esté ocupado
+                                </span>
                             </div>
                         </div>
 
@@ -492,6 +504,7 @@
                                 </select>
                             </div>
                         </div>
+
 
                         <div style="margin-top: 8px;">
                             <button type="submit" class="btn-registrar-ingreso" id="btnRegistrarIngreso" disabled>
@@ -701,6 +714,32 @@
             if (menuToggle && sidebar) {
                 menuToggle.addEventListener('click', toggleSidebar);
             }
+
+            // Toggle excepción
+            const excepcionChk = document.getElementById('excepcionIngreso');
+            const excepcionHint = document.getElementById('excepcionHint');
+            const excepcionSlider = document.getElementById('excepcionSlider');
+            const excepcionThumb = document.getElementById('excepcionThumb');
+
+            function updateExcepcionUI() {
+                if (excepcionChk.checked) {
+                    excepcionSlider.style.background = '#22c55e';
+                    excepcionThumb.style.left = '28px';
+                    excepcionHint.style.display = 'inline-block';
+                } else {
+                    excepcionSlider.style.background = '#e5e7eb';
+                    excepcionThumb.style.left = '4px';
+                    excepcionHint.style.display = 'none';
+                }
+            }
+
+            if (excepcionChk) {
+                excepcionChk.addEventListener('change', function () {
+                    updateExcepcionUI();
+                    updateSalaAvailability();
+                    verificarFormulario();
+                });
+            }
         });
 
         async function buscarEstudiante(documento) {
@@ -836,6 +875,7 @@
         }
 
         function updateSalaAvailability() {
+            const esExcepcion = document.getElementById('excepcionIngreso')?.checked || false;
             const now = new Date();
             const diaActual = DIAS_SEMANA_ES[now.getDay()];
             const currentTime = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
@@ -847,6 +887,9 @@
                 const salaName = opt.value;
                 if (!salaName) return;
 
+                // Limpiar etiqueta ocupado antes de evaluar
+                opt.textContent = opt.textContent.split(' (Ocupado')[0];
+
                 // Buscar si hay una clase ahora en esta sala
                 const ocupado = assignmentsCache.find(h =>
                     h.laboratorio === salaName &&
@@ -855,11 +898,10 @@
                     currentTime < h.hora_fin
                 );
 
-                if (ocupado) {
+                if (ocupado && !esExcepcion) {
                     opt.disabled = true;
-                    if (!opt.textContent.includes('(Ocupado)')) {
-                        opt.textContent = `${opt.textContent} (Ocupado por ${ocupado.docente})`;
-                    }
+                    opt.textContent = `${opt.textContent} (Ocupado por ${ocupado.docente})`;
+
                 } else {
                     opt.disabled = false;
                     // Limpiar etiqueta si ya no está ocupado
@@ -901,7 +943,8 @@
                 return;
             }
 
-            // Validación final de disponibilidad
+            // Validación final de disponibilidad (se omite si excepción está activa)
+            const esExcepcion = document.getElementById('excepcionIngreso')?.checked || false;
             const now = new Date();
             const diaActual = DIAS_SEMANA_ES[now.getDay()];
             const currentTime = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
@@ -912,9 +955,9 @@
                 currentTime < h.hora_fin
             );
 
-            if (ocupadoFinal) {
+            if (ocupadoFinal && !esExcepcion) {
                 alert(`Error: El ${sala} está ocupado por la clase de ${ocupadoFinal.docente} en este horario.`);
-                updateSalaAvailability(); // Actualizar el select para reflejarlo
+                updateSalaAvailability();
                 return;
             }
 

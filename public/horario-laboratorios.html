@@ -870,7 +870,21 @@
                     const el = document.getElementById(id);
                     if (el) el.removeAttribute('required');
                 });
-                generarFilasClases();
+                // Si estamos en modo edición, pre-cargar datos del horario en la clase 1
+                const esCasoEspecial = document.getElementById('casoEspecial')?.checked || false;
+                const fechas = esCasoEspecial
+                    ? Array.from(document.querySelectorAll('#fechasInputsContainer input[type="date"]')).map(i => i.value).filter(Boolean)
+                    : [];
+                const prefillClase1 = {
+                    docente: document.getElementById('docente').value || '',
+                    materia: document.getElementById('materia').value || '',
+                    programa: document.getElementById('programaAcademico').value || '',
+                    horaInicio: document.getElementById('horaInicio').value || '',
+                    horaFin: document.getElementById('horaFin').value || '',
+                    casoEspecial: esCasoEspecial,
+                    fechas: fechas,
+                };
+                generarFilasClases(prefillClase1);
             } else {
                 camposNormales.style.display = 'block';
                 horasCompartidas.style.display = 'flex';
@@ -895,7 +909,7 @@
             ).join('');
         }
 
-        function generarFilasClases() {
+        function generarFilasClases(prefillClase1) {
             const cantidad = parseInt(document.getElementById('cantidadClases').value) || 2;
             const container = document.getElementById('filasClasesContainer');
 
@@ -906,12 +920,17 @@
                     docente: fila.querySelector('.mc-docente')?.value || '',
                     materia: fila.querySelector('.mc-materia')?.value || '',
                     programa: fila.querySelector('.mc-programa')?.value || '',
-                    fecha: fila.querySelector('.mc-fecha')?.value || '',
+                    fechas: Array.from(fila.querySelectorAll('.mc-fecha')).map(i => i.value).filter(Boolean),
                     horaInicio: fila.querySelector('.mc-hora-inicio')?.value || '',
                     horaFin: fila.querySelector('.mc-hora-fin')?.value || '',
                     casoEspecial: fila.querySelector('.mc-caso-especial')?.checked || false,
                 });
             });
+
+            // Si se pasa prefillClase1 y no hay datos actuales para la fila 0, usarlo
+            if (prefillClase1 && (!actuales[0] || (!actuales[0].docente && !actuales[0].materia))) {
+                actuales[0] = prefillClase1;
+            }
 
             // Opciones de horas
             const horasOpts = HORARIOS.map(h => `<option value="${h}">${formatAMPM(h)}</option>`).join('');
