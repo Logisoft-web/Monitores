@@ -745,7 +745,10 @@ app.get('/api/horario-laboratorios', (req, res) => {
         hoy.setHours(0, 0, 0, 0);
         const hoyStr = hoy.toISOString().split('T')[0];
 
-        // Limpiar fechas pasadas en horarios de caso especial
+        // DESHABILITADO: auto-eliminación de tarjetas con fechas pasadas
+        // Las tarjetas ya no se eliminan ni modifican automáticamente.
+        // Para reactivar, descomentar el bloque de abajo.
+        /*
         const stmt0 = db.prepare('SELECT id, fechas_especificas FROM horario_laboratorios WHERE caso_especial = 1 AND fechas_especificas IS NOT NULL');
         const aLimpiar = [];
         while (stmt0.step()) { aLimpiar.push(stmt0.getAsObject()); }
@@ -755,14 +758,11 @@ app.get('/api/horario-laboratorios', (req, res) => {
         for (const h of aLimpiar) {
             let fechas = [];
             try { fechas = JSON.parse(h.fechas_especificas); } catch(e) { continue; }
-            // Filtrar fechas que sean >= hoy
             const fechasFuturas = fechas.filter(f => f >= hoyStr);
             if (fechasFuturas.length === 0) {
-                // Sin fechas vigentes → eliminar el horario
                 db.run('DELETE FROM horario_laboratorios WHERE id = ?', [h.id]);
                 guardado = true;
             } else if (fechasFuturas.length !== fechas.length) {
-                // Algunas fechas pasaron → actualizar
                 const nuevaUltima = fechasFuturas[fechasFuturas.length - 1];
                 db.run('UPDATE horario_laboratorios SET fechas_especificas = ?, fecha_fin = ? WHERE id = ?',
                     [JSON.stringify(fechasFuturas), nuevaUltima, h.id]);
@@ -770,6 +770,7 @@ app.get('/api/horario-laboratorios', (req, res) => {
             }
         }
         if (guardado) saveDatabase();
+        */
 
         const stmt = db.prepare('SELECT * FROM horario_laboratorios ORDER BY dia_semana, hora_inicio');
         const horarios = [];
