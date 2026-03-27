@@ -406,6 +406,47 @@ app.post('/api/asistencia/salida', async (req, res) => {
     } catch (error) { res.status(500).json({ success: false, message: error.message }); }
 });
 
+// Hora actual de Colombia
+app.get('/api/hora-actual', async (req, res) => {
+    try {
+        const hora = await getColombiaTime();
+        const fecha = await getColombiaDate();
+        res.json({ hora, fecha });
+    } catch(e) { res.status(500).json({ error: e.message }); }
+});
+
+// Cerrar/editar registro sin salida (admin)
+app.post('/api/asistencia/cerrar-registro/:id', (req, res) => {
+    try {
+        const { hora_salida } = req.body;
+        const stmt = db.prepare('SELECT * FROM registros WHERE id = ? AND hora_salida IS NULL');
+        stmt.bind([req.params.id]);
+        if (!stmt.step()) { stmt.free(); return res.status(404).json({ success: false, message: 'Registro no encontrado o ya tiene salida' }); }
+        const row = stmt.getAsObject();
+        stmt.free();
+
+        const horaCierre = hora_salida || row.hora_entrada;
+        const [h1, m1] = row.hora_entrada.split(':').map(Number);
+        const [h2, m2] = horaCierre.split(':').map(Number);
+        let horas = h2 - h1; let minutos = m2 - m1;
+        if (minutos < 0) { horas -= 1; minutos += 60; }
+        const horasTrabajadas = Math.max(0, horas + (minutos / 60));
+
+        db.run('UPDATE registros SET hora_salida = ?, horas_trabajadas = ? WHERE id = ?', [horaCierre, horasTrabajadas, row.id]);
+        if (horasTrabajadas > 0) {
+            const mStmt = db.prepare('SELECT horas_acumuladas FROM monitores WHERE id = ?');
+            mStmt.bind([row.monitor_id]);
+            if (mStmt.step()) {
+                const m = mStmt.getAsObject();
+                db.run('UPDATE monitores SET horas_acumuladas = ? WHERE id = ?', [(m.horas_acumuladas || 0) + horasTrabajadas, row.monitor_id]);
+            }
+            mStmt.free();
+        }
+        saveDatabase();
+        res.json({ success: true, message: `Registro cerrado. Horas: ${horasTrabajadas.toFixed(2)}` });
+    } catch (error) { res.status(500).json({ success: false, message: error.message }); }
+});
+
 app.get('/api/asistencia/hoy/:monitor_id', async (req, res) => {
     try {
         const { monitor_id } = req.params;

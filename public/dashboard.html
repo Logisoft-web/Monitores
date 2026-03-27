@@ -524,6 +524,54 @@
             }
         }
 
+        async function registrarSalidaAhora(registroId, horaEntrada) {
+            // Obtener hora actual de Colombia desde el servidor
+            try {
+                const horaResp = await fetch(API_URL + '/hora-actual');
+                const horaData = await horaResp.json();
+                const horaNow = horaData.hora || new Date().toTimeString().slice(0,5);
+
+                if (!confirm(`¿Registrar salida a las ${horaNow}?\nEntrada: ${horaEntrada}`)) return;
+
+                const resp = await fetch(API_URL + '/asistencia/cerrar-registro/' + registroId, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ hora_salida: horaNow })
+                });
+                const data = await resp.json();
+                if (data.success) {
+                    alert('✅ ' + data.message);
+                    cargarHistorial();
+                    renderTable();
+                    updateStats();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch(e) { alert('Error al registrar salida'); }
+        }
+
+        async function editarSalida(registroId, horaEntrada, fecha) {
+            const hora = prompt(`Registro del ${fecha} — Entrada: ${horaEntrada}\n\nIngresa la hora de salida real (HH:MM):`);
+            if (hora === null) return;
+            if (!/^\d{2}:\d{2}$/.test(hora)) { alert('Formato inválido. Usa HH:MM (ej: 22:30)'); return; }
+            try {
+                const resp = await fetch(API_URL + '/asistencia/cerrar-registro/' + registroId, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ hora_salida: hora })
+                });
+                const data = await resp.json();
+                if (data.success) {
+                    alert('✅ ' + data.message);
+                    cargarHistorial();
+                    renderTable();
+                    updateStats();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch(e) { alert('Error al editar el registro'); }
+        }
+
         function toggleHistorial() {
             const body = document.getElementById('formBodyHistorial');
             const arrow = document.getElementById('toggleArrowHistorial');
@@ -579,8 +627,21 @@
                 }
 
                 let totalHoras = 0;
+                const hoy = new Date().toISOString().split('T')[0];
                 tbody.innerHTML = registros.map((r, i) => {
-                    const horas = r.horas_trabajadas ? formatHoursHM(r.horas_trabajadas) : (r.hora_salida ? '-' : '⏳ En turno');
+                    let horas;
+                    if (r.horas_trabajadas) {
+                        horas = formatHoursHM(r.horas_trabajadas);
+                    } else if (r.hora_salida) {
+                        horas = '-';
+                    } else if (r.fecha === hoy) {
+                        horas = `<span style="color:#f59e0b; font-weight:600;">⏳ En turno</span>
+                            <button onclick="registrarSalidaAhora(${r.id}, '${r.hora_entrada}')" style="margin-left:5px;font-size:0.75em;padding:2px 8px;background:#d1fae5;color:#065f46;border:1px solid #6ee7b7;border-radius:6px;cursor:pointer;">🚪 Salida ahora</button>
+                            <button onclick="editarSalida(${r.id}, '${r.hora_entrada}', '${r.fecha}')" style="margin-left:4px;font-size:0.75em;padding:2px 8px;background:#ede9fe;color:#7c3aed;border:1px solid #c4b5fd;border-radius:6px;cursor:pointer;">✏️ Editar</button>`;
+                    } else {
+                        horas = `<span style="color:#ef4444; font-size:0.8em;">⚠️ Sin salida</span>
+                            <button onclick="editarSalida(${r.id}, '${r.hora_entrada}', '${r.fecha}')" style="margin-left:5px;font-size:0.75em;padding:2px 8px;background:#ede9fe;color:#7c3aed;border:1px solid #c4b5fd;border-radius:6px;cursor:pointer;">✏️ Editar</button>`;
+                    }
                     totalHoras += r.horas_trabajadas || 0;
                     const bg = i % 2 === 0 ? '#f8fafc' : '#fff';
                     return `<tr style="background:${bg};">
