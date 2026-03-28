@@ -169,89 +169,44 @@ function saveDatabase() {
     }
 }
 
-// ===== ZONA HORARIA DE COLOMBIA (UTC-5) =====
-let colombiaTimeCache = null;
-let lastFetchTime = 0;
+// ===== ZONA HORARIA DE COLOMBIA =====
+// Usa Intl siempre — correcto sin importar la zona del servidor
+function getColombiaDateTimeNow() {
+    // toLocaleString con timeZone devuelve fecha/hora correcta en Colombia
+    return new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Bogota' }));
+}
 
-// Obtener hora de Colombia desde la web (timeapi.io)
 async function getColombiaDateTime() {
-    const now = Date.now();
-    if (colombiaTimeCache && (now - lastFetchTime) < 30000) {
-        return colombiaTimeCache;
-    }
-    try {
-        const response = await fetch('https://timeapi.io/api/Time/current/zone?timeZone=America/Bogota');
-        if (response.ok) {
-            const data = await response.json();
-            const dt = new Date();
-            dt.setHours(data.hour, data.minute, data.seconds);
-            colombiaTimeCache = dt;
-            lastFetchTime = now;
-            console.log('Hora obtenida desde timeapi.io:', dt.toTimeString());
-            return dt;
-        }
-    } catch (error) {
-        console.log('Error fetching time from web:', error.message);
-    }
-    // Fallback: usar hora local del servidor con zona horaria de Colombia
-    const localDate = new Date();
-    // Forzar zona horaria de Colombia (UTC-5)
-    const colombiaDate = new Date(localDate.toLocaleString('en-US', { timeZone: 'America/Bogota' }));
-    const offset = localDate.getTime() - colombiaDate.getTime();
-    const colombiaTime = new Date(localDate.getTime() + offset);
-    console.log('Usando fallback (hora Colombia calculada):', colombiaTime.toTimeString());
-    return colombiaTime;
+    return getColombiaDateTimeNow();
 }
 
 function getColombiaDate() {
-    return getColombiaDateTime().then(dt => {
-        const year = dt.getFullYear();
-        const month = String(dt.getMonth() + 1).padStart(2, '0');
-        const day = String(dt.getDate()).padStart(2, '0');
-        return `${year}-${month}-${day}`;
-    });
+    const dt = getColombiaDateTimeNow();
+    const year = dt.getFullYear();
+    const month = String(dt.getMonth() + 1).padStart(2, '0');
+    const day = String(dt.getDate()).padStart(2, '0');
+    return Promise.resolve(`${year}-${month}-${day}`);
 }
 
 function getColombiaTime() {
-    return getColombiaDateTime().then(dt => {
-        const hours = String(dt.getHours()).padStart(2, '0');
-        const minutes = String(dt.getMinutes()).padStart(2, '0');
-        return `${hours}:${minutes}`;
-    });
+    const dt = getColombiaDateTimeNow();
+    const hours = String(dt.getHours()).padStart(2, '0');
+    const minutes = String(dt.getMinutes()).padStart(2, '0');
+    return Promise.resolve(`${hours}:${minutes}`);
 }
 
 function getColombiaDateSync() {
-    if (colombiaTimeCache) {
-        const year = colombiaTimeCache.getFullYear();
-        const month = String(colombiaTimeCache.getMonth() + 1).padStart(2, '0');
-        const day = String(colombiaTimeCache.getDate()).padStart(2, '0');
-        return `${year}-${month}-${day}`;
-    }
-    // Fallback: usar hora local del servidor con zona horaria de Colombia
-    const localDate = new Date();
-    // Forzar zona horaria de Colombia (UTC-5)
-    const colombiaDate = new Date(localDate.toLocaleString('en-US', { timeZone: 'America/Bogota' }));
-    const offset = localDate.getTime() - colombiaDate.getTime();
-    const colombiaTime = new Date(localDate.getTime() + offset);
-    const year = colombiaTime.getFullYear();
-    const month = String(colombiaTime.getMonth() + 1).padStart(2, '0');
-    const day = String(colombiaTime.getDate()).padStart(2, '0');
+    const dt = getColombiaDateTimeNow();
+    const year = dt.getFullYear();
+    const month = String(dt.getMonth() + 1).padStart(2, '0');
+    const day = String(dt.getDate()).padStart(2, '0');
     return `${year}-${month}-${day}`;
 }
 
 function getColombiaTimeSync() {
-    if (colombiaTimeCache) {
-        const hours = String(colombiaTimeCache.getHours()).padStart(2, '0');
-        const minutes = String(colombiaTimeCache.getMinutes()).padStart(2, '0');
-        return `${hours}:${minutes}`;
-    }
-    // Fallback: usar hora local del servidor con zona horaria de Colombia
-    const localDate = new Date();
-    const colombiaDate = new Date(localDate.toLocaleString('en-US', { timeZone: 'America/Bogota' }));
-    const offset = localDate.getTime() - colombiaDate.getTime();
-    const colombiaTime = new Date(localDate.getTime() + offset);
-    const hours = String(colombiaTime.getHours()).padStart(2, '0');
-    const minutes = String(colombiaTime.getMinutes()).padStart(2, '0');
+    const dt = getColombiaDateTimeNow();
+    const hours = String(dt.getHours()).padStart(2, '0');
+    const minutes = String(dt.getMinutes()).padStart(2, '0');
     return `${hours}:${minutes}`;
 }
 
@@ -376,6 +331,16 @@ app.post('/api/asistencia/entrada', async (req, res) => {
         const { monitor_id } = req.body;
         const fecha = await getColombiaDate();
         const hora = await getColombiaTime();
+
+        // Bloquear entrada duplicada: si ya hay una entrada sin salida hoy, rechazar
+        const checkStmt = db.prepare('SELECT id FROM registros WHERE monitor_id = ? AND fecha = ? AND hora_salida IS NULL LIMIT 1');
+        checkStmt.bind([monitor_id, fecha]);
+        const yaActivo = checkStmt.step();
+        checkStmt.free();
+        if (yaActivo) {
+            return res.status(400).json({ success: false, message: 'Ya tienes una entrada activa sin registrar salida' });
+        }
+
         db.run('INSERT INTO registros (monitor_id, fecha, hora_entrada) VALUES (?, ?, ?)', [monitor_id, fecha, hora]);
         saveDatabase();
         res.json({ success: true, message: 'Entrada registrada a las ' + hora });
@@ -385,21 +350,31 @@ app.post('/api/asistencia/entrada', async (req, res) => {
 app.post('/api/asistencia/salida', async (req, res) => {
     try {
         const { monitor_id } = req.body;
-        const fecha = await getColombiaDate();
         const horaSalida = await getColombiaTime();
-        const checkStmt = db.prepare('SELECT id, hora_entrada FROM registros WHERE monitor_id = ? AND fecha = ? AND hora_salida IS NULL ORDER BY id DESC LIMIT 1');
-        checkStmt.bind([monitor_id, fecha]);
-        if (!checkStmt.step()) { checkStmt.free(); return res.status(400).json({ success: false, message: 'No tienes una entrada registrada para hoy' }); }
+        const fechaSalida = await getColombiaDate();
+
+        // Buscar la entrada abierta más reciente SIN restricción de fecha
+        // para cubrir turnos que cruzan medianoche o fechas con desfase
+        const checkStmt = db.prepare('SELECT id, hora_entrada, fecha FROM registros WHERE monitor_id = ? AND hora_salida IS NULL ORDER BY id DESC LIMIT 1');
+        checkStmt.bind([monitor_id]);
+        if (!checkStmt.step()) { checkStmt.free(); return res.status(400).json({ success: false, message: 'No tienes una entrada registrada activa' }); }
         const row = checkStmt.getAsObject();
         checkStmt.free();
-        const [h1, m1] = row.hora_entrada.split(':').map(Number);
-        const [h2, m2] = horaSalida.split(':').map(Number);
-        let horas = h2 - h1; let minutos = m2 - m1; if (minutos < 0) { horas -= 1; minutos += 60; }
-        const horasTrabajadas = horas + (minutos / 60);
+
+        // Calcular horas trabajadas usando la fecha real del registro
+        const entradaDt = new Date(`${row.fecha}T${row.hora_entrada}:00`);
+        const salidaDt  = new Date(`${fechaSalida}T${horaSalida}:00`);
+        let horasTrabajadas = (salidaDt - entradaDt) / 3600000; // ms → horas
+        if (horasTrabajadas < 0) horasTrabajadas = 0;
+
         db.run('UPDATE registros SET hora_salida = ?, horas_trabajadas = ? WHERE id = ?', [horaSalida, horasTrabajadas, row.id]);
         const monitorStmt = db.prepare('SELECT horas_acumuladas FROM monitores WHERE id = ?');
         monitorStmt.bind([monitor_id]);
-        if (monitorStmt.step()) { const monitorData = monitorStmt.getAsObject(); const nuevasHoras = (monitorData.horas_acumuladas || 0) + horasTrabajadas; db.run('UPDATE monitores SET horas_acumuladas = ? WHERE id = ?', [nuevasHoras, monitor_id]); }
+        if (monitorStmt.step()) {
+            const monitorData = monitorStmt.getAsObject();
+            const nuevasHoras = (monitorData.horas_acumuladas || 0) + horasTrabajadas;
+            db.run('UPDATE monitores SET horas_acumuladas = ? WHERE id = ?', [nuevasHoras, monitor_id]);
+        }
         monitorStmt.free();
         saveDatabase();
         res.json({ success: true, message: 'Salida registrada a las ' + horaSalida + '. Horas trabajadas: ' + horasTrabajadas.toFixed(2) });
@@ -463,17 +438,17 @@ app.get('/api/asistencia/hoy/:monitor_id', async (req, res) => {
 // Monitores con turno activo hoy
 app.get('/api/asistencia/activos', async (req, res) => {
     try {
-        const fecha = await getColombiaDate();
+        // Busca cualquier entrada sin salida (sin filtro de fecha)
+        // para que funcione aunque haya desfase de fecha en el servidor
         const sql = `
             SELECT m.id as monitor_id, m.nombre
             FROM registros r
             JOIN monitores m ON m.id = r.monitor_id
-            WHERE r.fecha = ? AND r.hora_salida IS NULL
+            WHERE r.hora_salida IS NULL
             GROUP BY m.id, m.nombre
             ORDER BY m.nombre ASC
         `;
         const stmt = db.prepare(sql);
-        stmt.bind([fecha]);
         const activos = []; while (stmt.step()) { activos.push(stmt.getAsObject()); }
         stmt.free();
         res.json({ activos });

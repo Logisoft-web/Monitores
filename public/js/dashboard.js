@@ -131,8 +131,8 @@ async function checkTodayAttendance() {
             const tieneSalida = ultimoRegistro.hora_salida != null;
             
             if (!tieneSalida) {
-                // Hay una entrada sin salida - puede registrar salida
-                btnEntrada.disabled = false; // Puede registrar otra entrada
+                // Hay una entrada sin salida - solo puede registrar salida
+                btnEntrada.disabled = true;
                 btnSalida.disabled = false;
                 btnEntrada.textContent = '📝 Registrar Entrada';
                 btnSalida.textContent = '🚪 Registrar Salida';
@@ -175,7 +175,10 @@ async function checkTodayAttendance() {
 async function registrarEntrada() {
     const session = getSession();
     if (!session) return;
-    
+
+    const btn = document.getElementById('btnEntrada');
+    if (btn) btn.disabled = true;
+
     try {
         const response = await fetch(API_URL + '/asistencia/entrada', {
             method: 'POST',
@@ -188,20 +191,25 @@ async function registrarEntrada() {
         if (data.success) {
             alert(data.message);
             await checkTodayAttendance();
-            await updateStats(); // actualizar activos
+            await updateStats();
         } else {
             alert(data.message);
+            if (btn) btn.disabled = false;
         }
     } catch (error) {
         console.error('Error registering entry:', error);
         alert('Error al registrar entrada');
+        if (btn) btn.disabled = false;
     }
 }
 
 async function registrarSalida() {
     const session = getSession();
     if (!session) return;
-    
+
+    const btn = document.getElementById('btnSalida');
+    if (btn) btn.disabled = true;
+
     try {
         const response = await fetch(API_URL + '/asistencia/salida', {
             method: 'POST',
@@ -214,16 +222,14 @@ async function registrarSalida() {
         if (data.success) {
             alert(data.message);
             await checkTodayAttendance();
-            await updateStats(); // actualizar activos
+            await updateStats();
             
-            // Recargar datos del usuario para actualizar horas
             const userResponse = await fetch(API_URL + '/monitores/' + session.id);
             const userData = await userResponse.json();
             if (userData) {
                 session.horas_acumuladas = userData.horas_acumuladas;
                 localStorage.setItem('userSession', JSON.stringify(session));
                 document.getElementById('horasAcumuladas').textContent = formatHoursHM(userData.horas_acumuladas);
-                
                 const horasReq = userData.horas_requeridas || 1;
                 const horasAcum = userData.horas_acumuladas || 0;
                 const porcentaje = Math.min((horasAcum / horasReq) * 100, 100);
@@ -231,10 +237,12 @@ async function registrarSalida() {
             }
         } else {
             alert(data.message);
+            if (btn) btn.disabled = false;
         }
     } catch (error) {
         console.error('Error registering exit:', error);
         alert('Error al registrar salida');
+        if (btn) btn.disabled = false;
     }
 }
 
