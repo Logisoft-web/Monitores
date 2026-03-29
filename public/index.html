@@ -6,8 +6,9 @@
     <title>Control de Monitores - Login</title>
     <link rel="icon" type="image/svg+xml" href="icon.svg">
     <link rel="stylesheet" href="css/styles.css">
+    <script src="js/theme.js"></script>
     <style>
-        body { margin: 0; overflow: hidden; }
+        body { margin: 0; min-height: 100vh; }
 
         #waveCanvas {
             position: fixed;
@@ -23,15 +24,284 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            padding: 20px;
             background: transparent !important;
         }
 
+        .login-shell {
+            width: min(1080px, 100%);
+            min-height: 620px;
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            border-radius: 22px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            box-shadow: 0 20px 55px rgba(20, 34, 70, 0.26);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            background: rgba(var(--surface-rgb), 0.35);
+        }
+
+        .login-brand-panel {
+            position: relative;
+            padding: 44px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            color: #0f172a;
+            background:
+                linear-gradient(145deg, rgba(255, 255, 255, 0.42) 0%, rgba(231, 236, 255, 0.45) 100%),
+                radial-gradient(circle at 20% 20%, rgba(59, 130, 246, 0.25), transparent 45%),
+                radial-gradient(circle at 80% 80%, rgba(147, 197, 253, 0.25), transparent 40%);
+        }
+
+        .brand-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            width: fit-content;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.08);
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .brand-title {
+            margin-top: 20px;
+            font-size: clamp(1.8rem, 3vw, 2.45rem);
+            line-height: 1.12;
+            letter-spacing: -0.02em;
+            max-width: 16ch;
+            font-weight: 800;
+        }
+
+        .brand-subtitle {
+            margin-top: 12px;
+            max-width: 38ch;
+            font-size: 0.97rem;
+            line-height: 1.55;
+            color: rgba(15, 23, 42, 0.8);
+            font-weight: 500;
+        }
+
+        .brand-stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 26px;
+        }
+
+        .brand-stat {
+            padding: 12px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.52);
+            border: 1px solid rgba(255, 255, 255, 0.58);
+            text-align: center;
+        }
+
+        .brand-stat strong {
+            display: block;
+            font-size: 1.1rem;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .brand-stat span {
+            font-size: 0.74rem;
+            color: rgba(15, 23, 42, 0.72);
+            font-weight: 600;
+        }
+
+        .brand-footer {
+            margin-top: auto;
+            font-size: 0.78rem;
+            color: rgba(15, 23, 42, 0.7);
+            font-weight: 600;
+        }
+
         .login-box {
-            background: rgba(255,255,255,0.55) !important;
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border: 1px solid rgba(255,255,255,0.7) !important;
-            box-shadow: 0 8px 32px rgba(160,140,220,0.18) !important;
+            background: rgba(var(--surface-rgb), 0.85) !important;
+            backdrop-filter: blur(28px);
+            -webkit-backdrop-filter: blur(28px);
+            border-left: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: none !important;
+            padding: 42px 34px;
+            width: 100%;
+            animation: slideUpFade 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            transform: translateY(30px);
+            opacity: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        @keyframes slideUpFade {
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .login-logo { text-align: center; margin-bottom: 30px; }
+        .login-logo img, .login-logo svg { 
+            width: 60px; height: 60px; 
+            filter: drop-shadow(0 4px 6px rgba(37,99,235,0.3));
+            margin-bottom: 12px;
+        }
+        .login-logo h1 {
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+            line-height: 1.2;
+        }
+        .login-logo p  {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 500;
+            line-height: 1.3;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(37,99,235,0.15);
+            transform: translateY(-1px);
+        }
+        .form-group input::placeholder { color: var(--text-secondary); opacity: 0.6; }
+        button[type="submit"] { 
+            background: var(--primary); 
+            color: white; 
+            width: 100%; 
+            box-shadow: 0 4px 14px 0 rgba(37, 99, 235, 0.39);
+        }
+        button[type="submit"]:hover { 
+            background: var(--primary-dark); 
+            transform: translateY(-2px); 
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.23); 
+            background-size: 200% 100%;
+            background-position: -200% center;
+            animation: shimmer 2s infinite;
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+        .login-skill {
+            position: relative;
+            margin-bottom: 24px;
+        }
+        .login-skill label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        @media (max-width: 639px) {
+            .login-logo { margin-bottom: 22px; }
+            .login-logo h1 { font-size: 1.35rem; }
+            .login-logo p { font-size: 0.85rem; }
+            .login-skill label { font-size: 0.8rem; margin-bottom: 6px; }
+        }
+        .login-skill input:focus {
+            background: rgba(var(--surface-rgb), 0.75);
+        }
+        .login-field {
+            --login-glow: #3b82f6;
+            transition: all 0.3s cubic-bezier(0.16,1,0.3,1);
+        }
+        .login-field:focus {
+            box-shadow: 0 0 0 4px rgba(59,130,246,0.25);
+            transform: scale(1.02);
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+        .shake { animation: shake 0.5s cubic-bezier(.36,.07,.19,.97); }
+        @media (max-width: 980px) {
+            .login-shell {
+                grid-template-columns: 1fr;
+                min-height: auto;
+                max-width: 520px;
+                margin: 20px auto;
+            }
+            .login-brand-panel {
+                padding: 40px 24px;
+                text-align: center;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+            .brand-badge {
+                margin: 0 auto 16px;
+            }
+            .brand-title {
+                display: block;
+                font-size: 1.8rem;
+                margin: 10px auto;
+                max-width: 100%;
+            }
+            .brand-subtitle {
+                display: block;
+                font-size: 0.95rem;
+                margin: 0 auto 24px;
+                max-width: 40ch;
+                color: rgba(15, 23, 42, 0.7);
+            }
+            .brand-stats {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 12px;
+                width: 100%;
+                margin-top: 10px;
+            }
+            .brand-stat {
+                padding: 10px 8px;
+            }
+            .brand-stat strong { font-size: 1rem; }
+            .brand-stat span { font-size: 0.65rem; }
+            
+            .brand-footer {
+                display: none;
+            }
+            .login-box {
+                border-left: none;
+                border-top: 1px solid rgba(255, 255, 255, 0.4);
+                padding: 40px 24px;
+                align-items: center;
+            }
+            .login-box form {
+                width: 100%;
+                max-width: 400px;
+            }
+            .login-logo {
+                width: 100%;
+                text-align: center;
+            }
+            .login-logo img {
+                width: 64px !important;
+                height: 64px !important;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .login-container {
+                padding: 12px;
+            }
+            .login-shell {
+                border-radius: 16px;
+            }
+            .brand-title {
+                font-size: 1.3rem;
+            }
+            .login-box {
+                padding: 32px 20px;
+            }
+            .login-logo h1 {
+                font-size: 1.25rem;
+            }
+            .login-logo p {
+                font-size: 0.8rem;
+            }
         }
     </style>
 </head>
@@ -39,37 +309,76 @@
     <canvas id="waveCanvas"></canvas>
 
     <div class="login-container">
-        <div class="login-box">
-            <div class="login-logo">
-                <img src="icon.svg" alt="Logo" style="width:80px; height:80px; object-fit:contain;">
-                <h1>Control de Monitores</h1>
-                <p>Laboratorios de Informática</p>
-            </div>
+        <div class="login-shell">
+            <aside class="login-brand-panel">
+                <div>
+                    <span class="brand-badge">UNISANGIL LAB</span>
+                    <h2 class="brand-title">Gestión inteligente de monitores y laboratorios</h2>
+                    <p class="brand-subtitle">
+                        Centraliza asistencia, horarios y seguimiento académico en una sola plataforma.
+                    </p>
+                    <div class="brand-stats">
+                        <div class="brand-stat">
+                            <strong>24/7</strong>
+                            <span>Disponibilidad</span>
+                        </div>
+                        <div class="brand-stat">
+                            <strong>100%</strong>
+                            <span>Trazabilidad</span>
+                        </div>
+                        <div class="brand-stat">
+                            <strong>v1.1</strong>
+                            <span>LogiSoft-Web</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="brand-footer">Plataforma institucional para control operativo de laboratorios.</div>
+            </aside>
 
-            <div id="loginError" class="alert alert-error hidden">
-                Usuario o contraseña incorrectos
-            </div>
-
-            <form id="loginForm">
-                <div class="form-group">
-                    <label for="username">Usuario</label>
-                    <input type="text" id="username" name="username" placeholder="Ingrese su usuario" required autocomplete="username">
+            <div class="login-box">
+                <div class="login-logo">
+                    <img src="icon.svg" alt="Logo" style="width:80px; height:80px; object-fit:contain;">
+                    <h1>Control de Monitores</h1>
+                    <p>Acceso seguro al sistema</p>
                 </div>
 
-                <div class="form-group">
-                    <label for="password">Contraseña</label>
-                    <input type="password" id="password" name="password" placeholder="Ingrese su contraseña" required autocomplete="current-password">
+                <div id="loginError" class="alert alert-error hidden">
+                    Usuario o contraseña incorrectos
                 </div>
 
-                <button type="submit" class="btn btn-primary">
-                    Iniciar Sesión
-                </button>
-            </form>
+                <form id="loginForm">
+    <div class="form-group login-skill">
+                        <label for="username">Usuario</label>
+                        <input type="text" id="username" name="username" class="login-field" placeholder="Ingrese su usuario" required autocomplete="username">
+                    </div>
+
+                    <div class="form-group login-skill">
+                        <label for="password">Contraseña</label>
+                        <div style="position:relative;">
+                            <input type="password" id="password" name="password" class="login-field" placeholder="Ingrese su contraseña" required autocomplete="current-password" style="padding-right:44px;">
+                            <button type="button" onclick="togglePassword('password', this)" tabindex="-1"
+                                style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:4px;color:#64748b;font-size:18px;">👁</button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        Iniciar Sesión
+                    </button>
+                    <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 16px; text-align: center; font-weight: 500;">Acceso autorizado para administradores y monitores</p>
+                </form>
+            </div>
         </div>
     </div>
 
     <script src="js/auth.js"></script>
     <script>
+    function togglePassword(id, btn) {
+        const input = document.getElementById(id);
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.textContent = show ? '🙈' : '👁';
+    }
+    
     (function() {
         const canvas = document.getElementById('waveCanvas');
         const ctx = canvas.getContext('2d');
@@ -152,7 +461,22 @@
 
         requestAnimationFrame(animate);
     })();
+
+    // Initial icon state
+    window.addEventListener('DOMContentLoaded', () => {
+        const icon = document.getElementById('themeIcon');
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        if (icon && isDark) {
+            icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />';
+        }
+    });
     </script>
+    
+    <button class="theme-toggle-btn" onclick="toggleTheme()" aria-label="Cambiar tema">
+        <svg id="themeIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="width:24px;height:24px;">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+        </svg>
+    </button>
 </body>
 </html>
 

@@ -41,7 +41,7 @@
 /* Calendario Grid estilo Excel Azul */
 .calendario-wrapper {
     overflow-x: auto;
-    background: white;
+    background: var(--surface);
     border: 2px solid #3b82f6;
     border-radius: 4px;
     padding: 0;
@@ -113,7 +113,7 @@
 
 .calendario td {
     border: 1px solid #93c5fd;
-    background: white;
+    background: #ffffff;
     border-collapse: collapse;
 }
 
@@ -138,7 +138,7 @@
 }
 
 .calendario td.dia-cell {
-    background: white;
+    background: #ffffff;
     padding: 0 !important;
     vertical-align: top;
 }
@@ -174,9 +174,6 @@
 .empty-cell {
     min-height: 40px;
 }
-    min-height: 80px;
-}
-
 /* Botones edit/delete por bloque de clase dentro de tarjeta única */
 .horario-item:hover .edit-btn,
 .horario-item:hover .delete-btn {
@@ -296,7 +293,7 @@
 }
 
 .modal-content-horario {
-    background: white;
+    background: var(--surface);
     border-radius: 12px;
     padding: 24px;
     max-width: 500px;
@@ -450,7 +447,7 @@
     gap: 10px;
     margin-bottom: 15px;
     padding: 10px;
-    background: #f8fafc;
+    background: var(--bg-main);
     border-radius: 8px;
 }
 

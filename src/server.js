@@ -1,17 +1,42 @@
 const express = require('express');
 const initSqlJs = require('sql.js');
 const cors = require('cors');
+const helmet = require('helmet');
+const rateLimit = require('express-rate-limit');
+const bcrypt = require('bcryptjs');
 const fs = require('fs');
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, 'config', '.env') });
 
 const app = express();
 const PORT = process.env.PORT || 3500;
-// Ruta de base de datos en carpeta src/
 const DB_PATH = path.join(__dirname, 'monitores.db');
 
-// Middleware
-app.use(cors());
+// ===== SEGURIDAD =====
+// Headers de seguridad
+app.use(helmet({ contentSecurityPolicy: false }));
+
+// CORS — solo dominios permitidos
+const allowedOrigins = process.env.ALLOWED_ORIGINS
+    ? process.env.ALLOWED_ORIGINS.split(',')
+    : ['http://localhost:3500', 'http://localhost:3000'];
+app.use(cors({
+    origin: (origin, callback) => {
+        // Permitir requests sin origin (apps móviles, Postman, mismo servidor)
+        if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+        callback(new Error('CORS no permitido para este origen'));
+    }
+}));
+
+// Rate limiting en login — máx 10 intentos por 15 minutos por IP
+const loginLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 10,
+    message: { success: false, message: 'Demasiados intentos. Intenta de nuevo en 15 minutos.' },
+    standardHeaders: true,
+    legacyHeaders: false,
+});
+
 app.use(express.json());
 // Servir archivos estáticos desde /public como raíz del sitio
 app.use(express.static(path.join(__dirname, '..', 'public')));
@@ -148,7 +173,9 @@ async function initDatabase() {
         // Insertar usuario admin si no existe
         const adminExists = db.exec("SELECT id FROM usuarios WHERE username = 'admin'");
         if (adminExists.length === 0 || adminExists[0].values.length === 0) {
-            db.run('INSERT INTO usuarios (username, password) VALUES (?, ?)', ['admin', 'admin123']);
+            const adminPassword = process.env.ADMIN_PASSWORD || 'admin123';
+            const hash = await bcrypt.hash(adminPassword, 10);
+            db.run('INSERT INTO usuarios (username, password) VALUES (?, ?)', ['admin', hash]);
             console.log('Usuario admin creado');
         }
 
@@ -211,25 +238,33 @@ function getColombiaTimeSync() {
 }
 
 // ===== RUTAS DE AUTENTICACIÓN =====
-app.post('/api/login', (req, res) => {
+app.post('/api/login', loginLimiter, async (req, res) => {
     try {
         const { username, password } = req.body;
-        let stmt = db.prepare('SELECT id, username FROM usuarios WHERE username = ? AND password = ?');
-        stmt.bind([username, password]);
+        // Login admin
+        let stmt = db.prepare('SELECT id, username, password FROM usuarios WHERE username = ?');
+        stmt.bind([username]);
         if (stmt.step()) {
             const row = stmt.getAsObject();
             stmt.free();
-            return res.json({ success: true, user: { id: row.id, username: row.username, rol: 'admin' } });
+            const valid = await bcrypt.compare(password, row.password).catch(() => password === row.password);
+            if (valid) {
+                return res.json({ success: true, user: { id: row.id, username: row.username, rol: 'admin' } });
+            }
+            return res.status(401).json({ success: false, message: 'Usuario o contraseña incorrectos' });
         }
         stmt.free();
 
+        // Login monitor
         stmt = db.prepare('SELECT id, nombre, cedula, password, periodo, horas_requeridas, horas_acumuladas FROM monitores WHERE cedula = ? AND estado = "Activo"');
         stmt.bind([username]);
         if (stmt.step()) {
             const row = stmt.getAsObject();
             stmt.free();
-            const passwordValida = row.password ? (password === row.password) : (password === row.cedula || password === row.cedula.toString());
-            if (passwordValida) {
+            const valid = row.password
+                ? (await bcrypt.compare(password, row.password).catch(() => password === row.password))
+                : (password === row.cedula);
+            if (valid) {
                 return res.json({ success: true, user: { id: row.id, nombre: row.nombre, username: row.cedula, rol: 'monitor', periodo: row.periodo, horas_requeridas: row.horas_requeridas, horas_acumuladas: row.horas_acumuladas } });
             }
         }
@@ -240,25 +275,122 @@ app.post('/api/login', (req, res) => {
     }
 });
 
-app.post('/api/cambiar-password', (req, res) => {
+app.post('/api/cambiar-password', async (req, res) => {
     try {
         const { username, passwordActual, nuevaPassword, rol } = req.body;
+        const hash = await bcrypt.hash(nuevaPassword, 10);
         if (rol === 'admin') {
-            db.run('UPDATE usuarios SET password = ? WHERE username = ?', [nuevaPassword, username]);
+            const stmt = db.prepare('SELECT password FROM usuarios WHERE username = ?');
+            stmt.bind([username]);
+            if (!stmt.step()) { stmt.free(); return res.status(404).json({ success: false, message: 'Usuario no encontrado' }); }
+            const row = stmt.getAsObject(); stmt.free();
+            const valid = await bcrypt.compare(passwordActual, row.password).catch(() => passwordActual === row.password);
+            if (!valid) return res.status(400).json({ success: false, message: 'La contraseña actual es incorrecta' });
+            db.run('UPDATE usuarios SET password = ? WHERE username = ?', [hash, username]);
             saveDatabase();
             res.json({ success: true, message: 'Contraseña actualizada correctamente' });
         } else {
             const stmt = db.prepare('SELECT id, cedula, password FROM monitores WHERE cedula = ?');
             stmt.bind([username]);
             if (!stmt.step()) { stmt.free(); return res.status(404).json({ success: false, message: 'Monitor no encontrado' }); }
-            const monitor = stmt.getAsObject();
-            stmt.free();
-            const passwordValida = monitor.password ? (passwordActual === monitor.password) : (passwordActual === monitor.cedula);
-            if (!passwordValida) { return res.status(400).json({ success: false, message: 'La contraseña actual es incorrecta' }); }
-            db.run('UPDATE monitores SET password = ? WHERE cedula = ?', [nuevaPassword, username]);
+            const monitor = stmt.getAsObject(); stmt.free();
+            const valid = monitor.password
+                ? await bcrypt.compare(passwordActual, monitor.password).catch(() => passwordActual === monitor.password)
+                : passwordActual === monitor.cedula;
+            if (!valid) return res.status(400).json({ success: false, message: 'La contraseña actual es incorrecta' });
+            db.run('UPDATE monitores SET password = ? WHERE cedula = ?', [hash, username]);
             saveDatabase();
             res.json({ success: true, message: 'Contraseña actualizada correctamente' });
         }
+    } catch (error) {
+        res.status(500).json({ success: false, message: error.message });
+    }
+});
+
+// [NEW] Obtener todos los usuarios (Admins y Monitores) para el select de cambio de contraseña
+app.get('/api/usuarios-todos', (req, res) => {
+    try {
+        const usuarios = [];
+        // Agregar admins
+        const stmtAdmins = db.prepare('SELECT id, username, "admin" as rol FROM usuarios');
+        while (stmtAdmins.step()) {
+            const admin = stmtAdmins.getAsObject();
+            usuarios.push({ id: admin.id, username: admin.username, nombre: 'Administrador', rol: 'admin' });
+        }
+        stmtAdmins.free();
+
+        // Agregar monitores
+        const stmtMonitores = db.prepare('SELECT id, cedula as username, nombre, "monitor" as rol FROM monitores');
+        while (stmtMonitores.step()) {
+            usuarios.push(stmtMonitores.getAsObject());
+        }
+        stmtMonitores.free();
+
+        res.json(usuarios);
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+});
+
+// [NEW] Cambiar contraseña de cualquier usuario (Solo Admin)
+app.post('/api/admin/cambiar-password-usuario', async (req, res) => {
+    try {
+        const { targetUsername, targetRol, nuevaPassword, adminUsername, adminPassword } = req.body;
+        
+        // Si modifica al administrador, validamos la contraseña actual
+        if (targetRol === 'admin') {
+            const stmt = db.prepare('SELECT password FROM usuarios WHERE username = ?');
+            stmt.bind([adminUsername]);
+            let validAdmin = false;
+            
+            // Primero verificamos en DB si existe el adminUsername
+            if (stmt.step()) {
+                const row = stmt.getAsObject();
+                validAdmin = await bcrypt.compare(adminPassword, row.password).catch(() => false);
+            }
+            stmt.free();
+            
+            // Si en BD no era válido (o no existía), contrastamos con .env
+            if (!validAdmin && adminPassword === (process.env.ADMIN_PASSWORD || 'admin123')) {
+                validAdmin = true;
+            }
+            
+            if (!validAdmin) {
+                return res.status(403).json({ success: false, message: 'La contraseña actual del administrador es incorrecta' });
+            }
+        }
+
+        // 2. Hash nueva contraseña
+        const hash = await bcrypt.hash(nuevaPassword, 10);
+
+        // 3. Actualizar contraseña del usuario destino
+        if (targetRol === 'admin') {
+            db.run('UPDATE usuarios SET password = ? WHERE username = ?', [hash, targetUsername]);
+        } else if (targetRol === 'monitor') {
+            db.run('UPDATE monitores SET password = ? WHERE cedula = ?', [hash, targetUsername]);
+        } else {
+            return res.status(400).json({ success: false, message: 'Rol de destino inválido' });
+        }
+        
+        saveDatabase();
+        res.json({ success: true, message: 'Contraseña de usuario actualizada correctamente' });
+    } catch (error) {
+        res.status(500).json({ success: false, message: error.message });
+    }
+});
+
+// Reset contraseña de monitor (solo admin) — la deja igual a la cédula
+app.post('/api/reset-password-monitor/:id', async (req, res) => {
+    try {
+        const stmt = db.prepare('SELECT id, cedula, nombre FROM monitores WHERE id = ?');
+        stmt.bind([req.params.id]);
+        if (!stmt.step()) { stmt.free(); return res.status(404).json({ success: false, message: 'Monitor no encontrado' }); }
+        const monitor = stmt.getAsObject();
+        stmt.free();
+        const hash = await bcrypt.hash(monitor.cedula, 10);
+        db.run('UPDATE monitores SET password = ? WHERE id = ?', [hash, monitor.id]);
+        saveDatabase();
+        res.json({ success: true, message: `Contraseña de ${monitor.nombre} restablecida a su cédula` });
     } catch (error) {
         res.status(500).json({ success: false, message: error.message });
     }
@@ -284,7 +416,7 @@ app.get('/api/monitores/:id', (req, res) => {
     } catch (error) { res.status(500).json({ error: error.message }); }
 });
 
-app.post('/api/monitores', (req, res) => {
+app.post('/api/monitores', async (req, res) => {
     try {
         const { nombre, cedula, telefono, correo, horario, periodo, horas_requeridas } = req.body;
         const checkStmt = db.prepare('SELECT id FROM monitores WHERE cedula = ?');
@@ -294,7 +426,9 @@ app.post('/api/monitores', (req, res) => {
         if (exists) { return res.status(400).json({ success: false, message: 'Ya existe un monitor registrado con esta cédula' }); }
         const periodoValue = periodo || '2026-1';
         const horasReq = horas_requeridas || 0;
-        db.run('INSERT INTO monitores (nombre, cedula, telefono, correo, horario, periodo, horas_requeridas, horas_acumuladas, password, estado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', [nombre, cedula, telefono, correo, horario, periodoValue, horasReq, 0, cedula, 'Activo']);
+        // Contraseña inicial = cédula hasheada
+        const hash = await bcrypt.hash(cedula, 10);
+        db.run('INSERT INTO monitores (nombre, cedula, telefono, correo, horario, periodo, horas_requeridas, horas_acumuladas, password, estado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', [nombre, cedula, telefono, correo, horario, periodoValue, horasReq, 0, hash, 'Activo']);
         const lastId = db.exec('SELECT last_insert_rowid() as id')[0].values[0][0];
         saveDatabase();
         res.json({ success: true, message: 'Monitor registrado correctamente', id: lastId });

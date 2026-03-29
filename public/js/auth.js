@@ -66,8 +66,43 @@ function requireAuth() {
     return true;
 }
 
+function setupSidebar() {
+    const session = getSession();
+    if (!session) return;
+
+    const esAdmin = session.rol === 'admin';
+    const esMonitor = session.rol === 'monitor';
+
+    // Items que solo ve el admin
+    const adminOnlyItems = ['menuRegistrarMonitor', 'menuEstudiantes', 'menuHorario'];
+    
+    adminOnlyItems.forEach(id => {
+        const item = document.getElementById(id);
+        if (item) {
+            item.style.display = esAdmin ? 'block' : 'none';
+        }
+    });
+
+    // Ajustar visibilidad de botones específicos en dashboard
+    const btnNuevoMonitor = document.getElementById('btnNuevoMonitor');
+    if (btnNuevoMonitor) {
+        btnNuevoMonitor.style.display = esAdmin ? 'inline-block' : 'none';
+    }
+}
+
+// Global toggle sidebar (ya existe la función en sidebar.js o theme.js, pero aseguramos acceso)
+function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    if (sidebar) {
+        sidebar.classList.toggle('collapsed');
+    }
+}
+
 // ===== Event Listeners =====
 document.addEventListener('DOMContentLoaded', function() {
+    // Configurar sidebar según el rol
+    setupSidebar();
+
     // Menu toggle global (móvil)
     const menuToggleBtn = document.getElementById('menuToggle');
     if (menuToggleBtn) {

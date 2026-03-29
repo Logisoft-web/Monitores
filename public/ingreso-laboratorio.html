@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="css/styles.css">
     <style>
         .ingreso-form-card {
-            background: var(--card-bg, #fff);
+            background: var(--surface);
             border-radius: 12px;
             padding: 24px;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
@@ -18,7 +18,7 @@
 
         .ingreso-form-card h2 {
             margin-bottom: 20px;
-            color: var(--text-primary, #1a1a2e);
+            color: var(--text-primary);
             font-size: 1.3rem;
         }
 
@@ -41,38 +41,38 @@
         .form-group-ingreso label {
             font-weight: 600;
             margin-bottom: 6px;
-            color: var(--text-primary, #333);
+            color: var(--text-primary);
             font-size: 0.9rem;
         }
 
         .form-group-ingreso input,
         .form-group-ingreso select {
             padding: 10px 14px;
-            border: 1px solid var(--border, #ddd);
+            border: 1px solid var(--border);
             border-radius: 8px;
             font-size: 0.95rem;
             transition: border-color 0.2s, box-shadow 0.2s;
-            background: var(--input-bg, #fff);
-            color: var(--text-primary, #333);
+            background: var(--surface);
+            color: var(--text-primary);
         }
 
         .form-group-ingreso input:focus,
         .form-group-ingreso select:focus {
             outline: none;
-            border-color: var(--primary, #3b82f6);
+            border-color: var(--primary);
             box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
         }
 
         .form-group-ingreso input:disabled,
         .form-group-ingreso select:disabled {
-            background: #f0f0f0;
-            color: #888;
+            background: var(--bg-main); opacity: 0.8;
+            color: var(--text-secondary);
             cursor: not-allowed;
         }
 
         .form-group-ingreso input.readonly-field {
-            background: #f8f9fa;
-            color: #555;
+            background: var(--bg-main); opacity: 0.8;
+            color: var(--text-secondary);
             font-weight: 500;
         }
 
@@ -126,7 +126,7 @@
 
         /* Table responsive */
         .ingreso-table-wrap {
-            background: var(--card-bg, #fff);
+            background: var(--surface);
             border-radius: 12px;
             padding: 24px;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
@@ -135,7 +135,7 @@
 
         .ingreso-table-wrap h2 {
             margin-bottom: 16px;
-            color: var(--text-primary, #1a1a2e);
+            color: var(--text-primary);
             font-size: 1.3rem;
         }
 
@@ -146,7 +146,7 @@
         }
 
         .ingreso-table thead th {
-            background: var(--primary, #3b82f6);
+            background: var(--primary);
             color: #fff;
             padding: 12px 10px;
             text-align: left;
@@ -164,7 +164,7 @@
         }
 
         .ingreso-table tbody tr {
-            border-bottom: 1px solid var(--border, #eee);
+            border-bottom: 1px solid var(--border);
             transition: background 0.15s;
         }
 
@@ -175,7 +175,7 @@
         .ingreso-table td {
             padding: 10px;
             font-size: 0.9rem;
-            color: var(--text-primary, #333);
+            color: var(--text-primary);
         }
 
         .btn-salida {
@@ -265,7 +265,7 @@
         .empty-state {
             text-align: center;
             padding: 40px 20px;
-            color: var(--text-secondary, #888);
+            color: var(--text-secondary);
         }
 
         .empty-state svg {
@@ -316,13 +316,86 @@
         }
 
         @media (max-width: 480px) {
-
             .ingreso-form-card h2,
             .ingreso-table-wrap h2 {
                 font-size: 1.1rem;
             }
         }
+
+        /* Modal Styles */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 0;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: var(--text-primary);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            color: var(--text-primary);
+        }
+
+        .hide-mobile {
+            display: table-cell;
+        }
+
+        .hide-desktop {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .hide-mobile {
+                display: none !important;
+            }
+
+            .hide-desktop {
+                display: block !important;
+            }
+        }
     </style>
+    <script src="js/theme.js"></script>
 </head>
 
 <body>
@@ -455,7 +528,7 @@
                                     <label style="display:inline-flex; align-items:center; gap:8px; user-select:none; cursor:pointer; margin:0; white-space:nowrap;" title="Permitir ingreso aunque el laboratorio esté en clase">
                                         <input type="checkbox" id="excepcionIngreso" style="display:none;">
                                         <span id="excepcionSlider" style="position:relative; width:52px; height:28px; background:#e5e7eb; border-radius:999px; transition:background .2s; box-shadow:inset 0 0 0 1px #d1d5db; flex-shrink:0; cursor:pointer;">
-                                            <span style="position:absolute; top:4px; left:4px; width:20px; height:20px; background:#fff; border-radius:50%; transition:left .2s; box-shadow:0 1px 3px rgba(0,0,0,.2); display:block;" id="excepcionThumb"></span>
+                                            <span style="position:absolute; top:4px; left:4px; width:20px; height:20px; background: var(--surface); border-radius:50%; transition:left .2s; box-shadow:0 1px 3px rgba(0,0,0,.2); display:block;" id="excepcionThumb"></span>
                                         </span>
                                         <span style="font-size:0.9rem; color:#d97706; font-weight:600;">Excepción</span>
                                     </label>
@@ -572,16 +645,12 @@
                 <table class="ingreso-table">
                     <thead>
                         <tr>
-                            <th>Documento</th>
                             <th>Nombre Completo</th>
-                            <th>Programa</th>
-                            <th>Sala</th>
-                            <th>Equipo</th>
-                            <th>Fecha</th>
-                            <th>Hora Ingreso</th>
-                            <th>Hora Salida</th>
-                            <th>Tiempo total</th>
-                            <th id="thAcciones" style="display:none;">Acciones</th>
+                            <th class="hide-mobile">Documento</th>
+                            <th>Sala / Equipo</th>
+                            <th class="hide-mobile">Ingreso</th>
+                            <th>Salida / Tiempo</th>
+                            <th>Acciones</th>
                         </tr>
                     </thead>
                     <tbody id="ingresosTableBody">
@@ -600,6 +669,22 @@
                 <div id="paginacionIngresos" class="paginacion"></div>
             </div>
         </main>
+    </div>
+
+    <!-- Modal de Detalle de Ingreso -->
+    <div id="modalDetalleIngreso" class="modal" style="display: none;">
+        <div class="modal-content" style="max-width: 500px; width: 95%;">
+            <div class="modal-header">
+                <h2>Detalle de Ingreso</h2>
+                <button class="modal-close" onclick="cerrarModalDetalleIngreso()">&times;</button>
+            </div>
+            <div id="detalleIngresoContent" style="padding: 24px;">
+                <!-- Se llena dinámicamente -->
+            </div>
+            <div style="padding: 0 24px 24px; display: flex; justify-content: flex-end;">
+                <button class="btn btn-primary" onclick="cerrarModalDetalleIngreso()">Cerrar</button>
+            </div>
+        </div>
     </div>
 
     <script src="js/auth.js"></script>
@@ -1460,11 +1545,9 @@
         function renderIngresosTabla() {
             const tbody = document.getElementById('ingresosTableBody');
             const esAdmin = (getSession() && getSession().rol === 'admin');
-            const thAcciones = document.getElementById('thAcciones');
-            if (thAcciones) thAcciones.style.display = esAdmin ? '' : 'none';
 
             if (!ingresosFiltrados || ingresosFiltrados.length === 0) {
-                const colspan = esAdmin ? 10 : 9;
+                const colspan = 6;
                 const fecha = document.getElementById('filtroFecha')?.value || '';
                 const periodo = document.getElementById('filtroPeriodo')?.value || '';
                 const hoy = new Date().toISOString().split('T')[0];
@@ -1498,12 +1581,10 @@
 
             tbody.innerHTML = pagina.map(ing => {
                 let salidaHTML;
-                let horasEnLab = '<span style="color:var(--text-secondary);">-</span>';
+                let tiempoTotalHTML = '';
 
                 if (ing.hora_salida) {
-                    salidaHTML = `<div class="salida-cell" id="salidaCell_${ing.id}">
-                        <span class="salida-registrada">${formatAMPM(ing.hora_salida)}</span>
-                    </div>`;
+                    salidaHTML = `<span class="salida-registrada">${formatAMPM(ing.hora_salida)}</span>`;
 
                     // Calcular horas en lab
                     const [h1, m1] = ing.hora_ingreso.split(':').map(Number);
@@ -1515,33 +1596,47 @@
                     if (horas > 0) tiepoTexto.push(`${horas}h`);
                     if (minutos > 0) tiepoTexto.push(`${minutos}m`);
                     if (tiepoTexto.length === 0) tiepoTexto.push('0m');
-                    horasEnLab = `<span style="font-weight:600;color:var(--primary);">${tiepoTexto.join(' ')}</span>`;
+                    tiempoTotalHTML = `<div style="font-size:0.8rem;color:var(--primary);font-weight:600;">⏱️ ${tiepoTexto.join(' ')}</div>`;
                 } else {
-                    salidaHTML = '<button class="btn-salida" onclick="registrarSalida(' + ing.id + ')">🕐 Registrar Salida</button>';
+                    salidaHTML = '<button class="btn-salida" onclick="registrarSalida(' + ing.id + ')">🕐 Salida</button>';
                 }
 
-                const acciones = esAdmin ? `
-                    <button class="btn-editar-salida" onclick="abrirModalEditarIngreso(${ing.id})">✏️ Editar</button>
-                    <button class="action-btn btn-delete" onclick="eliminarIngreso(${ing.id})">Eliminar</button>
-                ` : '';
+                let acciones = `<button class="action-btn" style="background:#e0f2fe;color:#0369a1;" onclick="abrirModalDetalleIngreso(${ing.id})" title="Ver Detalle">👁️ Ver</button>`;
+                
+                if (esAdmin) {
+                    acciones += `
+                        <button class="btn-editar-salida" style="margin-left:4px;" onclick="abrirModalEditarIngreso(${ing.id})">✏️</button>
+                        <button class="action-btn btn-delete" style="margin-left:4px;" onclick="eliminarIngreso(${ing.id})">🗑️</button>
+                    `;
+                }
+
                 return `<tr>
-                    <td>${ing.documento}</td>
-                    <td>${ing.nombre_completo}</td>
-                    <td>${ing.programa_academico}</td>
-                    <td>${ing.sala}</td>
-                    <td>${ing.equipo}</td>
-                    <td>${ing.fecha}</td>
-                    <td>${formatAMPM(ing.hora_ingreso)}</td>
-                    <td>${salidaHTML}</td>
-                    <td>${horasEnLab}</td>
-                    ${esAdmin ? `<td>${acciones}</td>` : ''}
+                    <td>
+                        <div style="font-weight:600;">${ing.nombre_completo}</div>
+                        <div class="hide-desktop" style="font-size:0.8rem;color:var(--text-secondary);">${ing.documento}</div>
+                    </td>
+                    <td class="hide-mobile">${ing.documento}</td>
+                    <td>
+                        <div>${ing.sala}</div>
+                        <div style="font-size:0.8rem;color:var(--text-secondary);">Eq: ${ing.equipo}</div>
+                    </td>
+                    <td class="hide-mobile">${formatAMPM(ing.hora_ingreso)}</td>
+                    <td>
+                        <div>${salidaHTML}</div>
+                        ${tiempoTotalHTML}
+                    </td>
+                    <td>
+                        <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                            ${acciones}
+                        </div>
+                    </td>
                 </tr>`;
             }).join('');
 
             // Render paginación
             const totalPaginas = Math.ceil(total / ingresosPorPagina);
             const pag = document.getElementById('paginacionIngresos');
-            let html = `<span style="margin-right: 15px; color: #666;">Total: ${total} ingresos</span>`;
+            let html = `<span style="margin-right: 15px; color: var(--text-secondary);">Total: ${total} ingresos</span>`;
             html += `<button onclick="cambiarPaginaIngresos(-1)" ${paginaActualIngresos === 1 ? 'disabled' : ''} style="margin: 0 5px; padding: 5px 10px;">◀ Anterior</button>`;
             html += `<span style="margin: 0 10px;">Página ${paginaActualIngresos} de ${totalPaginas}</span>`;
             html += `<button onclick="cambiarPaginaIngresos(1)" ${paginaActualIngresos === totalPaginas ? 'disabled' : ''} style="margin: 0 5px; padding: 5px 10px;">Siguiente ▶</button>`;
@@ -1555,6 +1650,84 @@
                 paginaActualIngresos = nueva;
                 renderIngresosTabla();
             }
+        }
+
+        function abrirModalDetalleIngreso(id) {
+            const modal = document.getElementById('modalDetalleIngreso');
+            const content = document.getElementById('detalleIngresoContent');
+            const ing = ingresosFiltrados.find(i => i.id === id);
+            if (!modal || !content || !ing) return;
+
+            const tiempoTotal = ing.hora_salida ? calcularDiferencia(ing.hora_ingreso, ing.hora_salida) : 'En sala';
+
+            content.innerHTML = `
+                <div style="display: grid; gap: 20px;">
+                    <div style="display: flex; flex-direction: column; gap: 5px;">
+                        <span style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase;">Nombre Completo</span>
+                        <span style="font-size: 1.1rem; font-weight: 600;">${ing.nombre_completo}</span>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div style="display: flex; flex-direction: column; gap: 5px;">
+                            <span style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase;">Documento</span>
+                            <span>${ing.documento}</span>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 5px;">
+                            <span style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase;">Fecha</span>
+                            <span>${ing.fecha}</span>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 5px;">
+                        <span style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase;">Programa Académico</span>
+                        <span>${ing.programa_academico}</span>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div style="display: flex; flex-direction: column; gap: 5px;">
+                            <span style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase;">Sala</span>
+                            <span>${ing.sala}</span>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 5px;">
+                            <span style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase;">Equipo</span>
+                            <span>${ing.equipo}</span>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div style="display: flex; flex-direction: column; gap: 5px;">
+                            <span style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase;">Hora Ingreso</span>
+                            <span>${formatAMPM(ing.hora_ingreso)}</span>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 5px;">
+                            <span style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase;">Hora Salida</span>
+                            <span>${ing.hora_salida ? formatAMPM(ing.hora_salida) : '<span style="color:orange;font-weight:600;">En sala</span>'}</span>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 5px;">
+                        <span style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase;">Tiempo en Laboratorio</span>
+                        <span style="font-weight: 600; color: var(--primary);">${tiempoTotal}</span>
+                    </div>
+                </div>
+            `;
+            modal.style.display = 'flex';
+        }
+
+        function calcularDiferencia(h1_str, h2_str) {
+            const [h1, m1] = h1_str.split(':').map(Number);
+            const [h2, m2] = h2_str.split(':').map(Number);
+            let horas = h2 - h1;
+            let minutos = m2 - m1;
+            if (minutos < 0) { horas -= 1; minutos += 60; }
+            const texto = [];
+            if (horas > 0) texto.push(`${horas}h`);
+            if (minutos > 0) texto.push(`${minutos}m`);
+            return texto.length > 0 ? texto.join(' ') : '0m';
+        }
+
+        function cerrarModalDetalleIngreso() {
+            document.getElementById('modalDetalleIngreso').style.display = 'none';
         }
 
         async function registrarSalida(id) {
@@ -1709,10 +1882,10 @@
 
     <!-- Modal Editar Ingreso Completo -->
     <div id="modalEditIngreso" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000; align-items:center; justify-content:center;">
-        <div style="background:#fff; border-radius:12px; padding:0; max-width:560px; width:95%; max-height:90vh; overflow-y:auto; box-shadow:0 10px 40px rgba(0,0,0,0.2);">
+        <div style="background: var(--surface); border-radius:12px; padding:0; max-width:560px; width:95%; max-height:90vh; overflow-y:auto; box-shadow:0 10px 40px rgba(0,0,0,0.2);">
             <div style="display:flex; justify-content:space-between; align-items:center; padding:20px; border-bottom:1px solid #eee;">
                 <h2 style="margin:0; font-size:1.3rem;">✏️ Editar Ingreso</h2>
-                <button onclick="cerrarModalEditarIngreso()" style="background:none; border:none; font-size:26px; cursor:pointer; color:#666;">&times;</button>
+                <button onclick="cerrarModalEditarIngreso()" style="background:none; border:none; font-size:26px; cursor:pointer; color: var(--text-secondary);">&times;</button>
             </div>
             <form onsubmit="guardarEditarIngreso(event)" style="padding:20px;">
                 <input type="hidden" id="editIngId">
@@ -1763,7 +1936,7 @@
                 </div>
                 <div class="form-row-ingreso">
                     <div class="form-group-ingreso">
-                        <label>Hora Salida <span style="color:#888; font-weight:400;">(opcional)</span></label>
+                        <label>Hora Salida <span style="color: var(--text-secondary); font-weight:400;">(opcional)</span></label>
                         <input type="time" id="editIngSalida">
                     </div>
                 </div>
@@ -1774,6 +1947,21 @@
             </form>
         </div>
     </div>
+
+    <button class="theme-toggle-btn" onclick="toggleTheme()" aria-label="Cambiar tema">
+        <svg id="themeIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="width:24px;height:24px;">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+        </svg>
+    </button>
+    <script>
+        window.addEventListener('DOMContentLoaded', () => {
+            const icon = document.getElementById('themeIcon');
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            if (icon && isDark) {
+                icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />';
+            }
+        });
+    </script>
 </body>
 
 </html>

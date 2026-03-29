@@ -1,0 +1,9 @@
+node_modules/
+src/monitores.db
+src/monitores.db-shm
+src/monitores.db-wal
+src/config/.env
+.env
+*.db
+*.db-shm
+*.db-wal

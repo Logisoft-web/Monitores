@@ -222,34 +222,133 @@ async function renderTable() {
     const session = getSession();
     const esAdmin = session && session.rol === 'admin';
     
-    // Si es monitor, solo mostrar sus propios datos
+    // Filtrado por rol (admin ve todos, monitor solo se ve a sí mismo)
     let monitoresFiltrados = monitores;
     if (!esAdmin && session) {
         monitoresFiltrados = monitores.filter(m => m.id === session.id);
     }
     
     if (monitoresFiltrados.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; padding: 40px; color: var(--text-secondary);">No hay monitores registrados.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 40px; color: var(--text-secondary);">No hay monitores registrados.</td></tr>';
         return;
+    }
+
+    // Obtener set de monitores activos hoy para marcar estado en UI
+    let activosIds = new Set();
+    try {
+        const resp2 = await fetch(API_URL + '/asistencia/activos');
+        const data2 = await resp2.json();
+        (data2.activos || []).forEach(a => activosIds.add(a.monitor_id));
+    } catch (e) {
+        console.error('Error obteniendo activos para estado:', e);
     }
 
     tbody.innerHTML = monitoresFiltrados.map(monitor => {
         const puedeEliminar = esAdmin;
+        const puedeEditar = esAdmin;
         const horasAcumuladas = monitor.horas_acumuladas || 0;
         const horasRequeridas = monitor.horas_requeridas || 0;
+        const estaActivo = activosIds.has(monitor.id);
+        const estadoTexto = estaActivo ? 'Activo' : 'Inactivo';
+        const estadoClase = estaActivo ? 'status-active' : 'status-inactive';
+        
+        let acciones = '';
+        // Botón Ver Detalle (Siempre disponible para Admin o el propio monitor)
+        acciones += '<button class="action-btn" style="background:#e0f2fe;color:#0369a1;" onclick="abrirModalDetalle(' + monitor.id + ')" title="Ver Detalle">👁️ Ver</button>';
+        
+        if (puedeEditar) {
+            acciones += ' <button class="action-btn btn-edit" onclick="abrirModalEdit(' + monitor.id + ')" title="Editar">✏️ Editar</button>';
+        }
+        if (puedeEliminar) {
+            acciones += ' <button class="action-btn btn-delete" onclick="deleteMonitor(' + monitor.id + ')" title="Eliminar">🗑️ Eliminar</button>';
+        }
+        if (esAdmin) {
+            acciones += ' <button class="action-btn" style="background:#fef3c7;color:#92400e;" onclick="resetPasswordMonitor(' + monitor.id + ',\'' + monitor.nombre.replace(/'/g,"\\'") + '\')" title="Restablecer contraseña">🔑 Reset</button>';
+        }
         
         return '<tr>' +
             '<td>' + monitor.nombre + '</td>' +
-            '<td>' + monitor.cedula + '</td>' +
-            '<td>' + monitor.telefono + '</td>' +
-            '<td>' + monitor.correo + '</td>' +
-            '<td>' + monitor.horario + '</td>' +
-            '<td>' + (monitor.periodo || '2026-1') + '</td>' +
-            '<td>' + horasAcumuladas + ' / ' + horasRequeridas + ' hrs</td>' +
-            '<td><span class="status-badge ' + (monitor.estado === 'Activo' ? 'status-active' : 'status-inactive') + '">' + monitor.estado + '</span></td>' +
-            '<td>' + (puedeEliminar ? '<button class="action-btn btn-delete" onclick="deleteMonitor(' + monitor.id + ')">Eliminar</button>' : '-') + '</td>' +
+            '<td class="hide-mobile">' + monitor.cedula + '</td>' +
+            '<td class="hide-mobile">' + (monitor.horas_acumuladas || 0) + ' / ' + horasRequeridas + ' hrs</td>' +
+            '<td><span class="status-badge ' + estadoClase + '">' + estadoTexto + '</span></td>' +
+            '<td style="display: flex; gap: 5px; flex-wrap: wrap;">' + (acciones || '-') + '</td>' +
         '</tr>';
     }).join('');
+}
+
+async function abrirModalDetalle(id) {
+    const modal = document.getElementById('modalDetalleMonitor');
+    const content = document.getElementById('detalleMonitorContent');
+    if (!modal || !content) return;
+
+    try {
+        const response = await fetch(API_URL + '/monitores/' + id);
+        const monitor = await response.json();
+
+        // Obtener estado de actividad
+        const resp2 = await fetch(API_URL + '/asistencia/activos');
+        const data2 = await resp2.json();
+        const estaActivo = (data2.activos || []).some(a => a.monitor_id === id);
+        const estadoTexto = estaActivo ? 'Activo' : 'Inactivo';
+        const estadoClase = estaActivo ? 'status-active' : 'status-inactive';
+
+        content.innerHTML = `
+            <div style="display: grid; gap: 20px;">
+                <div style="display: flex; flex-direction: column; gap: 5px;">
+                    <span style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase;">Nombre Completo</span>
+                    <span style="font-size: 1.1rem; font-weight: 600;">${monitor.nombre}</span>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div style="display: flex; flex-direction: column; gap: 5px;">
+                        <span style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase;">Cédula</span>
+                        <span>${monitor.cedula}</span>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 5px;">
+                        <span style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase;">Estado Actual</span>
+                        <span><span class="status-badge ${estadoClase}">${estadoTexto}</span></span>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div style="display: flex; flex-direction: column; gap: 5px;">
+                        <span style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase;">Teléfono</span>
+                        <span>${monitor.telefono || 'No registrado'}</span>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 5px;">
+                        <span style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase;">Correo</span>
+                        <span style="word-break: break-all;">${monitor.correo || 'No registrado'}</span>
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 5px;">
+                    <span style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase;">Horario</span>
+                    <span>${monitor.horario || 'No asignado'}</span>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div style="display: flex; flex-direction: column; gap: 5px;">
+                        <span style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase;">Período</span>
+                        <span>${monitor.periodo || '2026-1'}</span>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 5px;">
+                        <span style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase;">Horas Totales</span>
+                        <span style="font-weight: 600; color: var(--primary);">${formatHoursHM(monitor.horas_acumuladas)} / ${monitor.horas_requeridas} hrs</span>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        modal.style.display = 'flex';
+    } catch (error) {
+        console.error('Error al cargar detalle:', error);
+        alert('No se pudo cargar el detalle del monitor');
+    }
+}
+
+function cerrarModalDetalle() {
+    const modal = document.getElementById('modalDetalleMonitor');
+    if (modal) modal.style.display = 'none';
 }
 
 async function updateStats() {

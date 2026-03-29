@@ -6,6 +6,7 @@
     <title>Mi Perfil - Control de Monitores</title>
     <link rel="icon" type="image/svg+xml" href="icon.svg">
     <link rel="stylesheet" href="css/styles.css">
+    <script src="js/theme.js"></script>
 </head>
 <body>
     <div class="dashboard-layout">
@@ -93,75 +94,154 @@
                         </svg>
                     </button>
                     <h1>Mi Perfil</h1>
-                    <p>Gestiona tu información personal</p>
+                    <p>Gestiona tu información y seguridad</p>
                 </div>
             </div>
 
-            <div class="form-container">
-                <div class="form-card">
-                    <h2>Información Personal</h2>
-                    
-                    <div id="successMessage" class="alert alert-success hidden"></div>
-                    <div id="errorMessage" class="alert alert-error hidden"></div>
-
-                    <form id="perfilForm">
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="nombre">Nombre Completo</label>
-                                <input type="text" id="nombre" readonly>
+            <div class="profile-layout" style="display: grid; grid-template-columns: 320px 1fr; gap: 24px; padding: 20px;">
+                <!-- Sidebar Perfil -->
+                <div class="profile-sidebar">
+                    <div class="form-card" style="text-align: center; padding: 40px 24px;">
+                        <div class="avatar-circle" style="width: 120px; height: 120px; background: var(--primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 3rem; font-weight: 700; margin: 0 auto 20px; box-shadow: 0 10px 25px rgba(37, 99, 235, 0.2);">
+                            <span id="avatarInitial">U</span>
+                        </div>
+                        <h2 id="profileName" style="margin-bottom: 4px; font-size: 1.4rem;">Usuario</h2>
+                        <p id="profileRole" style="color: var(--text-secondary); font-weight: 600; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.05em;">Rol</p>
+                        
+                        <div style="margin-top: 32px; text-align: left; border-top: 1px solid var(--border); padding-top: 24px;">
+                            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+                                <div style="width: 36px; height: 36px; border-radius: 8px; background: rgba(37, 99, 235, 0.1); color: var(--primary); display: flex; align-items: center; justify-content: center;">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="20" height="20">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                                    </svg>
+                                </div>
+                                <div style="display: flex; flex-direction: column;">
+                                    <span style="font-size: 0.75rem; color: var(--text-secondary); font-weight: 600;">CORREO</span>
+                                    <span id="sidebarEmail" style="font-size: 0.9rem; font-weight: 500; word-break: break-all;">-</span>
+                                </div>
                             </div>
-                            <div class="form-group">
-                                <label for="cedula">Cédula (Usuario)</label>
-                                <input type="text" id="cedula" readonly>
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <div style="width: 36px; height: 36px; border-radius: 8px; background: rgba(16, 185, 129, 0.1); color: var(--success); display: flex; align-items: center; justify-content: center;">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="20" height="20">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                </div>
+                                <div style="display: flex; flex-direction: column;">
+                                    <span style="font-size: 0.75rem; color: var(--text-secondary); font-weight: 600;">HORAS ACUMULADAS</span>
+                                    <span id="sidebarHours" style="font-size: 0.9rem; font-weight: 500;">-</span>
+                                </div>
                             </div>
                         </div>
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="telefono">Teléfono</label>
-                                <input type="tel" id="telefono" readonly>
-                            </div>
-                            <div class="form-group">
-                                <label for="correo">Correo Electrónico</label>
-                                <input type="email" id="correo" readonly>
-                            </div>
-                        </div>
-                        <div class="form-group full-width">
-                            <label for="horario">Horario Asignado</label>
-                            <input type="text" id="horario" readonly>
-                        </div>
-                    </form>
+                    </div>
                 </div>
 
-                <div class="form-card">
-                    <h2>Cambiar Contraseña</h2>
-                    <form id="passwordForm">
-                        <div class="form-row">
+                <!-- Contenido Principal Perfil -->
+                <div class="profile-content">
+                    <div class="form-card" style="margin-bottom: 24px;">
+                        <h2 style="display: flex; align-items: center; gap: 12px; margin-bottom: 24px;">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="24" height="24" style="color: var(--primary);">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                            </svg>
+                            Información Detallada
+                        </h2>
+                        
+                        <div id="successMessage" class="alert alert-success hidden"></div>
+                        <div id="errorMessage" class="alert alert-error hidden"></div>
+
+                        <form id="perfilForm" style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
                             <div class="form-group">
-                                <label for="passwordActual">Contraseña Actual</label>
-                                <input type="password" id="passwordActual" required>
-                            </div>
-                        </div>
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="nuevaPassword">Nueva Contraseña</label>
-                                <input type="password" id="nuevaPassword" required>
+                                <label style="font-weight: 700; color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase;">Nombre Completo</label>
+                                <input type="text" id="nombre" readonly style="font-size: 1rem; padding: 12px 16px; background: var(--bg-main); font-weight: 600;">
                             </div>
                             <div class="form-group">
-                                <label for="confirmarPassword">Confirmar Nueva Contraseña</label>
-                                <input type="password" id="confirmarPassword" required>
+                                <label style="font-weight: 700; color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase;">Documento / Usuario</label>
+                                <input type="text" id="cedula" readonly style="font-size: 1rem; padding: 12px 16px; background: var(--bg-main); font-weight: 600;">
                             </div>
-                        </div>
-                        <div class="btn-group">
-                            <button type="submit" class="btn btn-primary">Cambiar Contraseña</button>
-                        </div>
-                    </form>
+                            <div class="form-group">
+                                <label style="font-weight: 700; color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase;">Teléfono de Contacto</label>
+                                <input type="tel" id="telefono" readonly style="font-size: 1rem; padding: 12px 16px; background: var(--bg-main); font-weight: 600;">
+                            </div>
+                            <div class="form-group">
+                                <label style="font-weight: 700; color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase;">Correo Institucional</label>
+                                <input type="email" id="correo" readonly style="font-size: 1rem; padding: 12px 16px; background: var(--bg-main); font-weight: 600;">
+                            </div>
+                            <div class="form-group full-width" style="grid-column: 1 / -1;">
+                                <label style="font-weight: 700; color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase;">Horario de Monitoría</label>
+                                <input type="text" id="horario" readonly style="font-size: 1rem; padding: 12px 16px; background: var(--bg-main); font-weight: 600;">
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="form-card">
+                        <h2 style="display: flex; align-items: center; gap: 12px; margin-bottom: 24px;">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="24" height="24" style="color: var(--danger);">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                            </svg>
+                            Seguridad de la Cuenta
+                        </h2>
+                        <form id="passwordForm">
+                            <div class="form-row" style="margin-bottom: 20px;">
+                                <div class="form-group">
+                                    <label style="font-weight: 700; color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase;">Contraseña Actual</label>
+                                    <div style="position:relative;">
+                                        <input type="password" id="passwordActual" required style="padding: 12px 16px; padding-right: 48px; border-radius: 10px;">
+                                        <button type="button" onclick="togglePassword('passwordActual', this)" tabindex="-1" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:8px;color:#64748b;font-size:1.2rem;">👁</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
+                                <div class="form-group">
+                                    <label style="font-weight: 700; color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase;">Nueva Contraseña</label>
+                                    <div style="position:relative;">
+                                        <input type="password" id="nuevaPassword" required style="padding: 12px 16px; padding-right: 48px; border-radius: 10px;">
+                                        <button type="button" onclick="togglePassword('nuevaPassword', this)" tabindex="-1" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:8px;color:#64748b;font-size:1.2rem;">👁</button>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label style="font-weight: 700; color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase;">Confirmar Nueva Contraseña</label>
+                                    <div style="position:relative;">
+                                        <input type="password" id="confirmarPassword" required style="padding: 12px 16px; padding-right: 48px; border-radius: 10px;">
+                                        <button type="button" onclick="togglePassword('confirmarPassword', this)" tabindex="-1" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:8px;color:#64748b;font-size:1.2rem;">👁</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="btn-group">
+                                <button type="submit" class="btn btn-primary" style="padding: 14px 32px; font-weight: 700; font-size: 1rem; border-radius: 10px;">
+                                    Actualizar Contraseña
+                                </button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
             </div>
+
+            <style>
+                @media (max-width: 992px) {
+                    .profile-layout {
+                        grid-template-columns: 1fr !important;
+                    }
+                    .profile-sidebar {
+                        order: -1;
+                    }
+                }
+                @media (max-width: 600px) {
+                    #perfilForm, #passwordForm .form-row:last-of-type {
+                        grid-template-columns: 1fr !important;
+                    }
+                }
+            </style>
         </main>
     </div>
 
     <script src="js/auth.js"></script>
     <script>
+    function togglePassword(id, btn) {
+        const input = document.getElementById(id);
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.textContent = show ? '🙈' : '👁';
+    }
+    
     // API_URL ya está definido en auth.js
     
     document.addEventListener('DOMContentLoaded', function() {
@@ -173,11 +253,7 @@
             return;
         }
         
-        // Si es admin, redirigir al dashboard
-        if (session.rol === 'admin') {
-            window.location.href = 'dashboard.html';
-            return;
-        }
+
         
         loadProfile();
         
@@ -251,61 +327,67 @@
     
     async function loadProfile() {
         const session = getSession();
-        console.log('Session:', session);
+        const esAdmin = session.rol === 'admin';
         
-        if (!session) {
-            console.error('No hay sesión activa');
-            return;
-        }
-        
-        console.log('Cargando perfil para monitor ID:', session.id);
-        
-        try {
-            // Mostrar indicadores de carga
-            const inputs = ['nombre', 'cedula', 'telefono', 'correo', 'horario'];
-            inputs.forEach(id => {
-                const el = document.getElementById(id);
-                if (el) el.value = 'Cargando...';
-            });
+        // Si es monitor, cargar datos desde el servidor para info fresca
+        if (esAdmin) {
+            document.getElementById('nombre').value = 'Administrador';
+            document.getElementById('cedula').value = session.user;
+            document.getElementById('telefono').value = 'N/A';
+            document.getElementById('correo').value = 'admin@sistema.com';
+            document.getElementById('horario').value = 'Acceso Total';
             
-            console.log('Haciendo request a:', API_URL + '/monitores/' + session.id);
-            
-            const response = await fetch(API_URL + '/monitores/' + session.id);
-            
-            console.log('Response status:', response.status);
-            
-            if (!response.ok) {
-                throw new Error('Error al cargar los datos: ' + response.status);
+            document.getElementById('profileName').textContent = 'Administrador';
+            document.getElementById('profileRole').textContent = 'Administrador del Sistema';
+            document.getElementById('avatarInitial').textContent = 'A';
+            document.getElementById('sidebarEmail').textContent = 'admin@sistema.com';
+            document.getElementById('sidebarHours').textContent = 'N/A';
+        } else {
+            try {
+                const response = await fetch(API_URL + '/monitores/' + session.id);
+                const monitor = await response.json();
+                
+                document.getElementById('nombre').value = monitor.nombre;
+                document.getElementById('cedula').value = monitor.cedula;
+                document.getElementById('telefono').value = monitor.telefono;
+                document.getElementById('correo').value = monitor.correo;
+                document.getElementById('horario').value = monitor.horario;
+                
+                document.getElementById('profileName').textContent = monitor.nombre;
+                document.getElementById('profileRole').textContent = 'Monitor Académico';
+                document.getElementById('avatarInitial').textContent = monitor.nombre.charAt(0).toUpperCase();
+                document.getElementById('sidebarEmail').textContent = monitor.correo;
+                
+                const formatHoursHM = (val) => {
+                    const n = Number(val) || 0;
+                    let h = Math.floor(n);
+                    let m = Math.round((n - h) * 60);
+                    if (h === 0 && m === 0) return '0 m';
+                    if (h === 0) return `${m} m`;
+                    if (m === 0) return `${h} h`;
+                    return `${h} h ${m} m`;
+                };
+                document.getElementById('sidebarHours').textContent = formatHoursHM(monitor.horas_acumuladas);
+            } catch (error) {
+                console.error('Error cargando perfil:', error);
             }
-            
-            const monitor = await response.json();
-            console.log('Datos del monitor:', monitor);
-            
-            document.getElementById('nombre').value = monitor.nombre || 'No disponible';
-            document.getElementById('cedula').value = monitor.cedula || 'No disponible';
-            document.getElementById('telefono').value = monitor.telefono || 'No disponible';
-            document.getElementById('correo').value = monitor.correo || 'No disponible';
-            document.getElementById('horario').value = monitor.horario || 'No disponible';
-            
-            console.log('Perfil cargado correctamente');
-        } catch (error) {
-            console.error('Error cargando perfil:', error);
-            
-            // Mostrar mensaje de error
-            const errorDiv = document.getElementById('errorMessage');
-            if (errorDiv) {
-                errorDiv.textContent = 'Error al cargar los datos: ' + error.message;
-                errorDiv.classList.remove('hidden');
-            }
-            
-            // Limpiar campos
-            const inputs = ['nombre', 'cedula', 'telefono', 'correo', 'horario'];
-            inputs.forEach(id => {
-                const el = document.getElementById(id);
-                if (el) el.value = 'Error al cargar';
-            });
         }
     }
+    </script>
+
+    <button class="theme-toggle-btn" onclick="toggleTheme()" aria-label="Cambiar tema">
+        <svg id="themeIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="width:24px;height:24px;">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+        </svg>
+    </button>
+    <script>
+        window.addEventListener('DOMContentLoaded', () => {
+            const icon = document.getElementById('themeIcon');
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            if (icon && isDark) {
+                icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />';
+            }
+        });
     </script>
 </body>
 </html>

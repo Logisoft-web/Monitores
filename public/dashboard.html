@@ -6,6 +6,7 @@
     <title>Dashboard - Control de Monitores</title>
     <link rel="icon" type="image/svg+xml" href="icon.svg">
     <link rel="stylesheet" href="css/styles.css">
+    <script src="js/theme.js"></script>
 </head>
 <body>
     <div class="dashboard-layout">
@@ -95,8 +96,11 @@
                     <h1 id="welcomeTitle">Dashboard</h1>
                     <p>Bienvenido al panel de control de monitores</p>
                 </div>
-                <a href="registro.html" class="btn btn-primary" id="btnNuevoMonitor" style="width: auto;">
-                    + Nuevo Monitor
+                <a href="registro.html" class="btn btn-primary" id="btnNuevoMonitor" style="width: auto; padding: 12px 28px;">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" width="20" height="20">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                    </svg>
+                    <span>Nuevo Monitor</span>
                 </a>
             </div>
 
@@ -142,144 +146,133 @@
 
             <!-- Monitor Attendance Section -->
             <div class="monitor-attendance-section" id="monitorAttendanceSection" style="display: none;">
-                <div class="attendance-card">
-                    <h2>📅 Asistencia de Hoy</h2>
-                    <div class="attendance-info">
-                        <div class="info-row">
-                            <span class="label">Período:</span>
-                            <span class="value" id="monitorPeriodo">-</span>
-                        </div>
-                        <div class="info-row">
-                            <span class="label">Horas Acumuladas:</span>
-                            <span class="value"><span id="horasAcumuladas">0</span> / <span id="horasRequeridas">0</span> hrs</span>
-                        </div>
-                        <div class="progress-bar">
-                            <div class="progress" id="horasProgress" style="width: 0%;"></div>
+                <div class="monitor-grid">
+                    <!-- Progress Card -->
+                    <div class="monitor-card primary">
+                        <h2>
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="24" height="24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            Progreso del Semestre
+                        </h2>
+                        <div class="progress-container">
+                            <div class="progress-info">
+                                <span class="label">Horas Acumuladas</span>
+                                <span class="value" id="horasAcumuladas">0 / 0 hrs</span>
+                            </div>
+                            <div class="progress-bar-large">
+                                <div class="progress-fill" id="horasProgress" style="width: 0%;"></div>
+                            </div>
+                            <div class="progress-info" style="margin-top: 12px;">
+                                <span class="label">Periodo Académico</span>
+                                <span class="value" id="monitorPeriodo">-</span>
+                            </div>
                         </div>
                     </div>
-                    
-                    <div class="attendance-actions">
-                        <div class="attendance-status" id="attendanceStatus">
-                            <p class="status-text">No has registrado entrada hoy</p>
+
+                    <!-- Attendance Control Card -->
+                    <div class="monitor-card">
+                        <h2>
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="24" height="24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                            </svg>
+                            Control de Asistencia
+                        </h2>
+                        <div class="attendance-controls">
+                            <div id="attendanceStatusBanner" class="attendance-status-banner">
+                                <p class="status-text">Cargando estado...</p>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                                <button class="btn btn-success btn-large" id="btnEntrada" onclick="registrarEntrada()">
+                                    ✅ Entrada
+                                </button>
+                                <button class="btn btn-danger btn-large" id="btnSalida" onclick="registrarSalida()" disabled>
+                                    🚪 Salida
+                                </button>
+                            </div>
                         </div>
-                        <button class="btn btn-success" id="btnEntrada" onclick="registrarEntrada()">
-                            ✅ Registrar Entrada
-                        </button>
-                        <button class="btn btn-danger" id="btnSalida" onclick="registrarSalida()" disabled>
-                            🚪 Registrar Salida
-                        </button>
                     </div>
-                    
-                    <div class="today-records" id="todayRecords">
-                        <h3>Registro de Hoy</h3>
-                        <div id="todayInfo"></div>
+
+                    <!-- Today's Logs Card -->
+                    <div class="monitor-card">
+                        <h2>
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="24" height="24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                            </svg>
+                            Actividad de Hoy
+                        </h2>
+                        <div id="todayRecordsList" style="margin-top: 10px;">
+                            <p class="text-muted">No hay registros hoy</p>
+                        </div>
                     </div>
                 </div>
             </div>
 
-<!-- Agregar/Restar Horas (Solo Admin) - fila única -->
-            <div id="adminHorasRow" style="display:none; gap:16px; align-items:flex-start;">
-            <div class="admin-section" id="adminHorasExtras" style="display:block; flex:1; min-width:0;">
-                <div class="admin-card">
-                    <h2 class="form-toggle-header" onclick="toggleFormHoras()">
-                        <span>➕ Agregar Horas Extras</span>
-                        <span class="toggle-arrow collapsed" id="toggleArrowHoras">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            <div class="admin-section" id="adminHorasRow" style="display: none; margin-bottom: 24px;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 24px;">
+                    <!-- Agregar Horas -->
+                    <div class="admin-card" style="padding: 24px;">
+                        <h2 style="font-size: 1.2rem; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; color: var(--success);">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="22" height="22">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
-                        </span>
-                    </h2>
-                    <div class="form-body hidden" id="formBodyHoras">
-                    <p class="text-muted">Agregar horas por actividades extras, limpieza de laboratorios, etc.</p>
-                    
-                    <form id="formAgregarHoras" onsubmit="agregarHorasExtras(event)">
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="selectMonitor">Seleccionar Monitor:</label>
-                                <select id="selectMonitor" required>
-                                    <option value="">-- Seleccionar --</option>
-                                </select>
+                            Agregar Horas Manualmente
+                        </h2>
+                        <form id="formAgregarHoras" onsubmit="agregarHoras(event)">
+                            <div class="form-group" style="margin-bottom: 16px;">
+                                <label>Seleccionar Monitor</label>
+                                <select id="agregarHorasMonitorSelect" required></select>
                             </div>
-                            
-                            <div class="form-group">
-                                <label>Horas a agregar:</label>
-                                <div style="display:flex; gap:8px; align-items:center; flex-wrap: wrap;">
-                                    <input type="number" id="horasExtrasHoras" min="0" step="1" placeholder="Horas" style="max-width:120px;">
-                                    <span>h</span>
-                                    <input type="number" id="horasExtrasMinutos" min="0" max="59" step="1" placeholder="Minutos" style="max-width:120px;">
-                                    <span>m</span>
+                            <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
+                                <div class="form-group">
+                                    <label>Cantidad (Horas)</label>
+                                    <input type="number" id="agregarHorasCantidad" step="0.1" required placeholder="0.0">
                                 </div>
-                                <small class="text-muted">Los minutos deben estar entre 0 y 59</small>
+                                <div class="form-group">
+                                    <label>Concepto / Motivo</label>
+                                    <input type="text" id="agregarHorasMotivo" required placeholder="Ej: Evento especial">
+                                </div>
                             </div>
-                            
-                            <div class="form-group">
-                                <label for="conceptoHoras">Concepto:</label>
-                                <input type="text" id="conceptoHoras" placeholder="Ej: Limpieza laboratorio" required>
+                            <div style="display:flex; gap:12px;">
+                                <button type="submit" class="btn btn-success" style="flex:2;">Confirmar Carga</button>
+                                <button type="button" onclick="abrirHistorialAjustes('agregar')" class="btn" style="flex:1; background:rgba(16,185,129,0.1); color:var(--success); border:1px solid rgba(16,185,129,0.2);">📋 Historial</button>
                             </div>
-                        </div>
-                        
-                        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-                            <button type="submit" class="btn btn-primary" style="flex:1; min-width:120px;">Agregar Horas</button>
-                            <button type="button" onclick="abrirHistorialAjustes('agregar')" class="btn" style="flex:1; min-width:120px; background:#ede9fe; color:#7c3aed; border:1px solid #c4b5fd;">📋 Ver historial</button>
-                        </div>
-                    </form>
-                    
-                    <div id="mensajeHoras" style="margin-top: 10px;"></div>
+                        </form>
+                        <div id="mensajeAgregarHoras" style="margin-top: 12px;"></div>
                     </div>
-                </div>
-            </div>
 
-<!-- Restar Horas (Solo Admin) -->
-            <div class="admin-section" id="adminRestarHoras" style="display:block; flex:1; min-width:0;">
-                <div class="admin-card">
-                    <h2 class="form-toggle-header" onclick="toggleFormRestarHoras()">
-                        <span>➖ Restar Horas</span>
-                        <span class="toggle-arrow collapsed" id="toggleArrowRestarHoras">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    <!-- Restar Horas -->
+                    <div class="admin-card" style="padding: 24px;">
+                        <h2 style="font-size: 1.2rem; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; color: var(--danger);">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="22" height="22">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
-                        </span>
-                    </h2>
-                    <div class="form-body hidden" id="formBodyRestarHoras">
-                    <p class="text-muted">Restar horas por correcciones o ajustes.</p>
-                    
-                    <form id="formRestarHoras" onsubmit="restarHorasExtras(event)">
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="selectMonitorRestar">Seleccionar Monitor:</label>
-                                <select id="selectMonitorRestar" required>
-                                    <option value="">-- Seleccionar --</option>
-                                </select>
+                            Restar Horas Manualmente
+                        </h2>
+                        <form id="formRestarHoras" onsubmit="restarHoras(event)">
+                            <div class="form-group" style="margin-bottom: 16px;">
+                                <label>Seleccionar Monitor</label>
+                                <select id="restarHorasMonitorSelect" required></select>
                             </div>
-                            
-                            <div class="form-group">
-                                <label>Horas a restar:</label>
-                                <div style="display:flex; gap:8px; align-items:center; flex-wrap: wrap;">
-                                    <input type="number" id="restarHorasHoras" min="0" step="1" placeholder="Horas" style="max-width:120px;">
-                                    <span>h</span>
-                                    <input type="number" id="restarHorasMinutos" min="0" max="59" step="1" placeholder="Minutos" style="max-width:120px;">
-                                    <span>m</span>
+                            <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
+                                <div class="form-group">
+                                    <label>Cantidad (Horas)</label>
+                                    <input type="number" id="restarHorasCantidad" step="0.1" required placeholder="0.0">
                                 </div>
-                                <small class="text-muted">Los minutos deben estar entre 0 y 59</small>
+                                <div class="form-group">
+                                    <label>Concepto / Motivo</label>
+                                    <input type="text" id="restarHorasMotivo" required placeholder="Ej: Error en registro">
+                                </div>
                             </div>
-                            
-                            <div class="form-group">
-                                <label for="conceptoRestarHoras">Concepto:</label>
-                                <input type="text" id="conceptoRestarHoras" placeholder="Ej: Corrección registro" required>
+                            <div style="display:flex; gap:12px;">
+                                <button type="submit" class="btn btn-danger" style="flex:2;">Confirmar Resta</button>
+                                <button type="button" onclick="abrirHistorialAjustes('restar')" class="btn" style="flex:1; background:rgba(239,68,68,0.1); color:var(--danger); border:1px solid rgba(239,68,68,0.2);">📋 Historial</button>
                             </div>
-                        </div>
-                        
-                        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-                            <button type="submit" class="btn btn-danger" style="flex:1; min-width:120px;">Restar Horas</button>
-                            <button type="button" onclick="abrirHistorialAjustes('restar')" class="btn" style="flex:1; min-width:120px; background:#fee2e2; color:#dc2626; border:1px solid #fca5a5;">📋 Ver historial</button>
-                        </div>
-                    </form>
-                    
-                    <div id="mensajeRestarHoras" style="margin-top: 10px;"></div>
+                        </form>
+                        <div id="mensajeRestarHoras" style="margin-top: 12px;"></div>
                     </div>
                 </div>
             </div>
-            </div><!-- fin adminHorasRow -->
 
             <!-- Historial de Asistencia (Solo Admin) -->
             <div class="admin-section" id="adminHistorialAsistencia" style="display: none;">
@@ -293,40 +286,98 @@
                         </span>
                     </h2>
                     <div class="form-body hidden" id="formBodyHistorial">
-                        <div class="form-row" style="margin-bottom:12px; flex-wrap:wrap; gap:10px; align-items:flex-end;">
-                            <div class="form-group" style="min-width:180px;">
-                                <label>Monitor</label>
-                                <select id="historialMonitorSelect">
-                                    <option value="">Todos</option>
+                        <div style="display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 24px;">
+                            <div class="form-group" style="flex: 1.5; min-width: 200px; margin-bottom: 0;">
+                                <label style="font-weight: 700; font-size: 0.8rem; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 8px; display: block;">Monitor</label>
+                                <select id="historialMonitorSelect" style="width: 100%; height: 46px;">
+                                    <option value="">Todos los monitores</option>
                                 </select>
                             </div>
-                            <div class="form-group" style="min-width:140px;">
-                                <label>Desde</label>
-                                <input type="date" id="historialFechaInicio">
+                            <div class="form-group" style="flex: 1; min-width: 150px; margin-bottom: 0;">
+                                <label style="font-weight: 700; font-size: 0.8rem; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 8px; display: block;">Desde</label>
+                                <input type="date" id="historialFechaInicio" style="width: 100%; height: 46px;">
                             </div>
-                            <div class="form-group" style="min-width:140px;">
-                                <label>Hasta</label>
-                                <input type="date" id="historialFechaFin">
+                            <div class="form-group" style="flex: 1; min-width: 150px; margin-bottom: 0;">
+                                <label style="font-weight: 700; font-size: 0.8rem; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 8px; display: block;">Hasta</label>
+                                <input type="date" id="historialFechaFin" style="width: 100%; height: 46px;">
                             </div>
-                            <button class="btn btn-primary" style="height:38px;" onclick="cargarHistorial()">Buscar</button>
+                            <div style="flex: 0.8; min-width: 150px;">
+                                <button class="btn btn-primary" style="width: 100%; height: 46px;" onclick="cargarHistorial()">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" width="20" height="20">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                    </svg>
+                                    <span>Buscar</span>
+                                </button>
+                            </div>
                         </div>
                         <div style="overflow-x:auto;">
-                            <table id="historialTable" style="width:100%; border-collapse:collapse; font-size:0.9rem;">
+                            <table id="historialTable">
                                 <thead>
-                                    <tr style="background:var(--primary,#3b82f6); color:white;">
-                                        <th style="padding:8px 12px; text-align:left;">Monitor</th>
-                                        <th style="padding:8px 12px; text-align:left;">Fecha</th>
-                                        <th style="padding:8px 12px; text-align:left;">Entrada</th>
-                                        <th style="padding:8px 12px; text-align:left;">Salida</th>
-                                        <th style="padding:8px 12px; text-align:left;">Horas</th>
+                                    <tr>
+                                        <th>Monitor</th>
+                                        <th>Fecha</th>
+                                        <th>Entrada</th>
+                                        <th>Salida</th>
+                                        <th>Horas</th>
                                     </tr>
                                 </thead>
                                 <tbody id="historialBody">
-                                    <tr><td colspan="5" style="text-align:center; padding:20px; color:#888;">Seleccione filtros y presione Buscar</td></tr>
+                                    <tr><td colspan="5" style="text-align:center; padding:40px; color: var(--text-secondary);">Seleccione filtros y presione Buscar</td></tr>
                                 </tbody>
                             </table>
                         </div>
-                        <div id="historialResumen" style="margin-top:10px; font-weight:600; color:var(--primary,#3b82f6);"></div>
+                        <div id="historialResumen" style="margin-top:10px; font-weight:600; color:var(--primary);"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cambiar contraseña Admin (Solo Admin) -->
+            <div class="admin-section" id="adminCambiarPassword" style="display: none;">
+                <div class="admin-card">
+                    <h2 class="form-toggle-header" onclick="toggleFormCambiarPassword()">
+                        <span>🔑 Cambiar Contraseña</span>
+                        <span class="toggle-arrow collapsed" id="toggleArrowCambiarPassword">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </span>
+                    </h2>
+                    <div class="form-body hidden" id="formBodyCambiarPassword">
+                        <form id="formCambiarPasswordAdmin" onsubmit="cambiarPasswordAdmin(event)">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Usuario a modificar</label>
+                                    <select id="adminPasswordUsuarioSelect" required onchange="onUsuarioPasswordSelectChange()">
+                                        <option value="">Cargando usuarios...</option>
+                                    </select>
+                                </div>
+                                <div class="form-group" id="adminPasswordActualGroup" style="display: none;">
+                                    <label>Contraseña Actual (Requerida para Admin)</label>
+                                    <div style="position:relative;">
+                                        <input type="password" id="adminPasswordActual" style="padding-right:44px;">
+                                        <button type="button" onclick="togglePwd('adminPasswordActual',this)" tabindex="-1" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:18px;color:#64748b;">👁</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Nueva Contraseña</label>
+                                    <div style="position:relative;">
+                                        <input type="password" id="adminPasswordNueva" required style="padding-right:44px;">
+                                        <button type="button" onclick="togglePwd('adminPasswordNueva',this)" tabindex="-1" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:18px;color:#64748b;">👁</button>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Confirmar Nueva Contraseña</label>
+                                    <div style="position:relative;">
+                                        <input type="password" id="adminPasswordConfirmar" required style="padding-right:44px;">
+                                        <button type="button" onclick="togglePwd('adminPasswordConfirmar',this)" tabindex="-1" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:18px;color:#64748b;">👁</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="width:auto;">Cambiar Contraseña</button>
+                        </form>
+                        <div id="mensajeCambiarPassword" style="margin-top:10px;"></div>
                     </div>
                 </div>
             </div>
@@ -343,12 +394,8 @@
                     <thead>
                         <tr>
                             <th>Nombre</th>
-                            <th>Cédula</th>
-                            <th>Teléfono</th>
-                            <th>Correo</th>
-                            <th>Horario</th>
-                            <th>Período</th>
-                            <th>Horas</th>
+                            <th class="hide-mobile">Cédula</th>
+                            <th class="hide-mobile">Horas</th>
                             <th>Estado</th>
                             <th>Acciones</th>
                         </tr>
@@ -434,6 +481,22 @@
         </div>
     </div>
 
+    <!-- Modal de Detalle de Monitor -->
+    <div id="modalDetalleMonitor" class="modal" style="display: none;">
+        <div class="modal-content" style="max-width: 500px; width: 95%;">
+            <div class="modal-header">
+                <h2>Detalle del Monitor</h2>
+                <button class="modal-close" onclick="cerrarModalDetalle()">&times;</button>
+            </div>
+            <div id="detalleMonitorContent" style="padding: 24px;">
+                <!-- Se llena dinámicamente -->
+            </div>
+            <div style="padding: 0 24px 24px; display: flex; justify-content: flex-end;">
+                <button class="btn btn-primary" onclick="cerrarModalDetalle()">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
     <style>
         .modal {
             position: fixed;
@@ -449,7 +512,7 @@
         }
 
         .modal-content {
-            background: white;
+            background: var(--surface);
             border-radius: 12px;
             padding: 0;
             box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
@@ -468,7 +531,7 @@
         .modal-header h2 {
             margin: 0;
             font-size: 1.5rem;
-            color: var(--text-primary, #1a1a2e);
+            color: var(--text-primary);
         }
 
         .modal-close {
@@ -476,7 +539,7 @@
             border: none;
             font-size: 28px;
             cursor: pointer;
-            color: var(--text-secondary, #666);
+            color: var(--text-secondary);
             padding: 0;
             width: 32px;
             height: 32px;
@@ -486,7 +549,7 @@
         }
 
         .modal-close:hover {
-            color: var(--text-primary, #1a1a2e);
+            color: var(--text-primary);
         }
 
         #formEditMonitor {
@@ -621,7 +684,7 @@
                 const registros = await resp.json();
 
                 if (!registros.length) {
-                    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:20px;color:#888;">Sin registros</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:20px;color: var(--text-secondary);">Sin registros</td></tr>';
                     document.getElementById('historialResumen').textContent = '';
                     return;
                 }
@@ -643,13 +706,12 @@
                             <button onclick="editarSalida(${r.id}, '${r.hora_entrada}', '${r.fecha}')" style="margin-left:5px;font-size:0.75em;padding:2px 8px;background:#ede9fe;color:#7c3aed;border:1px solid #c4b5fd;border-radius:6px;cursor:pointer;">✏️ Editar</button>`;
                     }
                     totalHoras += r.horas_trabajadas || 0;
-                    const bg = i % 2 === 0 ? '#f8fafc' : '#fff';
-                    return `<tr style="background:${bg};">
-                        <td style="padding:7px 12px;">${r.monitor_nombre}</td>
-                        <td style="padding:7px 12px;">${r.fecha}</td>
-                        <td style="padding:7px 12px;">${r.hora_entrada || '-'}</td>
-                        <td style="padding:7px 12px;">${r.hora_salida || '-'}</td>
-                        <td style="padding:7px 12px;">${horas}</td>
+                    return `<tr>
+                        <td>${r.monitor_nombre}</td>
+                        <td>${r.fecha}</td>
+                        <td>${r.hora_entrada || '-'}</td>
+                        <td>${r.hora_salida || '-'}</td>
+                        <td>${horas}</td>
                     </tr>`;
                 }).join('');
 
@@ -663,10 +725,10 @@
 
     <!-- Modal Historial Ajustes de Horas -->
     <div id="modalHistorialAjustes" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000; align-items:center; justify-content:center;">
-        <div style="background:#fff; border-radius:12px; padding:0; max-width:680px; width:95%; max-height:85vh; overflow-y:auto; box-shadow:0 10px 40px rgba(0,0,0,0.2);">
+        <div style="background: var(--surface); border-radius:12px; padding:0; max-width:680px; width:95%; max-height:85vh; overflow-y:auto; box-shadow:0 10px 40px rgba(0,0,0,0.2);">
             <div style="display:flex; justify-content:space-between; align-items:center; padding:18px 20px; border-bottom:1px solid #eee;">
                 <h2 id="tituloModalAjustes" style="margin:0; font-size:1.2rem;">📋 Historial</h2>
-                <button onclick="cerrarHistorialAjustes()" style="background:none; border:none; font-size:26px; cursor:pointer; color:#666;">&times;</button>
+                <button onclick="cerrarHistorialAjustes()" style="background:none; border:none; font-size:26px; cursor:pointer; color: var(--text-secondary);">&times;</button>
             </div>
             <div style="padding:16px 20px;">
                 <div style="display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap; margin-bottom:14px;">
@@ -681,15 +743,15 @@
                 <div style="overflow-x:auto;">
                     <table style="width:100%; border-collapse:collapse; font-size:0.88rem;">
                         <thead>
-                            <tr style="background:#3b82f6; color:#fff;">
-                                <th style="padding:8px 12px; text-align:left;">Monitor</th>
-                                <th style="padding:8px 12px; text-align:left;">Horas</th>
-                                <th style="padding:8px 12px; text-align:left;">Concepto</th>
-                                <th style="padding:8px 12px; text-align:left;">Fecha</th>
+                            <tr>
+                                <th>Monitor</th>
+                                <th>Horas</th>
+                                <th>Concepto</th>
+                                <th>Fecha</th>
                             </tr>
                         </thead>
                         <tbody id="ajustesBody">
-                            <tr><td colspan="4" style="text-align:center; padding:20px; color:#888;">Presione Buscar</td></tr>
+                            <tr><td colspan="4" style="text-align:center; padding:20px; color: var(--text-secondary);">Presione Buscar</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -742,21 +804,20 @@
                 const resp = await fetch(url);
                 const ajustes = await resp.json();
                 if (!ajustes.length) {
-                    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:16px;color:#888;">Sin registros</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:16px;color: var(--text-secondary);">Sin registros</td></tr>';
                     document.getElementById('ajustesResumen').textContent = '';
                     return;
                 }
                 let totalHoras = 0;
                 tbody.innerHTML = ajustes.map((a, i) => {
                     const h = Math.abs(a.horas);
-                    const bg = i % 2 === 0 ? '#f8fafc' : '#fff';
                     totalHoras += Math.abs(a.horas);
                     const fecha = a.created_at ? a.created_at.split('T')[0] || a.created_at.substring(0,10) : '-';
-                    return `<tr style="background:${bg};">
-                        <td style="padding:7px 12px;">${a.monitor_nombre}</td>
-                        <td style="padding:7px 12px; font-weight:600; color:${_ajustesTipo==='agregar'?'#16a34a':'#dc2626'};">${formatHoursHM(h)}</td>
-                        <td style="padding:7px 12px;">${a.concepto || '-'}</td>
-                        <td style="padding:7px 12px;">${fecha}</td>
+                    return `<tr>
+                        <td>${a.monitor_nombre}</td>
+                        <td style="font-weight:600; color:${_ajustesTipo==='agregar'?'#16a34a':'#dc2626'};">${formatHoursHM(h)}</td>
+                        <td>${a.concepto || '-'}</td>
+                        <td>${fecha}</td>
                     </tr>`;
                 }).join('');
                 document.getElementById('ajustesResumen').textContent = `Total: ${ajustes.length} registros | ${formatHoursHM(totalHoras)}`;
@@ -768,6 +829,21 @@
         document.addEventListener('click', function(e) {
             const modal = document.getElementById('modalHistorialAjustes');
             if (modal && e.target === modal) cerrarHistorialAjustes();
+        });
+    </script>
+    
+    <button class="theme-toggle-btn" onclick="toggleTheme()" aria-label="Cambiar tema">
+        <svg id="themeIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="width:24px;height:24px;">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+        </svg>
+    </button>
+    <script>
+        window.addEventListener('DOMContentLoaded', () => {
+            const icon = document.getElementById('themeIcon');
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            if (icon && isDark) {
+                icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />';
+            }
         });
     </script>
 </body>

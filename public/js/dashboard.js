@@ -71,17 +71,15 @@ async function loadAttendanceSection() {
         const horasReq = user.horas_requeridas || 0;
         const horasAcum = user.horas_acumuladas || 0;
         document.getElementById('monitorPeriodo').textContent = user.periodo || session.periodo || '2026-1';
-        document.getElementById('horasAcumuladas').textContent = formatHoursHM(horasAcum);
-        document.getElementById('horasRequeridas').textContent = horasReq || 0;
+        document.getElementById('horasAcumuladas').textContent = formatHoursHM(horasAcum) + ' / ' + horasReq + ' hrs';
         const porcentaje = horasReq ? Math.min((horasAcum / horasReq) * 100, 100) : 0;
         document.getElementById('horasProgress').style.width = porcentaje + '%';
     } catch (e) {
         // Si falla, usar valores de la sesión como respaldo
-        document.getElementById('monitorPeriodo').textContent = session.periodo || '2026-1';
-        document.getElementById('horasAcumuladas').textContent = formatHoursHM(session.horas_acumuladas);
-        document.getElementById('horasRequeridas').textContent = session.horas_requeridas || 0;
         const horasReq = session.horas_requeridas || 1;
         const horasAcum = session.horas_acumuladas || 0;
+        document.getElementById('monitorPeriodo').textContent = session.periodo || '2026-1';
+        document.getElementById('horasAcumuladas').textContent = formatHoursHM(horasAcum) + ' / ' + horasReq + ' hrs';
         const porcentaje = Math.min((horasAcum / horasReq) * 100, 100);
         document.getElementById('horasProgress').style.width = porcentaje + '%';
     }
@@ -106,8 +104,9 @@ async function checkTodayAttendance() {
         
         const btnEntrada = document.getElementById('btnEntrada');
         const btnSalida = document.getElementById('btnSalida');
-        const statusText = document.querySelector('.status-text');
-        const todayInfo = document.getElementById('todayInfo');
+        const statusBanner = document.getElementById('attendanceStatusBanner');
+        const statusText = statusBanner.querySelector('.status-text');
+        const todayRecordsList = document.getElementById('todayRecordsList');
         
         const registros = data.registros || [];
         const totalHorasHoy = data.totalHorasHoy || 0;
@@ -116,56 +115,55 @@ async function checkTodayAttendance() {
             // No hay registros para hoy
             btnEntrada.disabled = false;
             btnSalida.disabled = true;
-            btnEntrada.textContent = '📝 Registrar Entrada';
-            btnSalida.textContent = '🚪 Registrar Salida';
             statusText.textContent = 'No has registrado entrada hoy';
+            statusBanner.style.background = 'var(--bg-main)';
             statusText.style.color = 'var(--text-secondary)';
             
-            todayInfo.innerHTML = '<p>Sin registros para hoy</p>';
+            todayRecordsList.innerHTML = '<p class="text-muted">Sin registros para hoy</p>';
         } else {
             // Hay registros para hoy
-            // Buscar el último registro (más reciente)
             const ultimoRegistro = registros[0];
-            
-            // Verificar si el último registro tiene salida
             const tieneSalida = ultimoRegistro.hora_salida != null;
             
             if (!tieneSalida) {
-                // Hay una entrada sin salida - solo puede registrar salida
                 btnEntrada.disabled = true;
                 btnSalida.disabled = false;
-                btnEntrada.textContent = '📝 Registrar Entrada';
-                btnSalida.textContent = '🚪 Registrar Salida';
-                statusText.textContent = '🟡 Turno activo - Registra salida cuando termines';
-                statusText.style.color = 'orange';
-                
-                todayInfo.innerHTML = `
-                    <p><strong>Entrada:</strong> ${ultimoRegistro.hora_entrada}</p>
-                    <p><strong>Estado:</strong> En turno...</p>
-                `;
+                statusText.textContent = '🟡 Turno activo - Registra salida al terminar';
+                statusBanner.style.background = 'rgba(245, 158, 11, 0.1)';
+                statusText.style.color = 'var(--warning)';
             } else {
-                // El último registro tiene salida - puede registrar nueva entrada
                 btnEntrada.disabled = false;
                 btnSalida.disabled = true;
-                btnEntrada.textContent = '📝 Registrar Entrada';
-                btnSalida.textContent = '🚪 Registrar Salida';
                 statusText.textContent = '✅ Turno completado - Horas hoy: ' + formatHoursHM(totalHorasHoy);
-                statusText.style.color = 'green';
-                
-                // Mostrar todos los registros del día
-                let htmlRegistros = '<div style="margin-top: 10px;"><strong>Registros de hoy:</strong></div>';
-                registros.forEach((reg, index) => {
-                    const horas = reg.horas_trabajadas ? formatHoursHM(reg.horas_trabajadas) : '-';
-                    htmlRegistros += `
-                        <div style="font-size: 0.9em; padding: 5px 0; border-bottom: 1px solid #eee;">
-                            #${index + 1}: Entrada ${reg.hora_entrada} - Salida: ${reg.hora_salida || 'En curso'} | ${horas}
-                        </div>
-                    `;
-                });
-                htmlRegistros += `<div style="margin-top: 10px; font-weight: bold;">Total hoy: ${formatHoursHM(totalHorasHoy)}</div>`;
-                
-                todayInfo.innerHTML = htmlRegistros;
+                statusBanner.style.background = 'rgba(16, 185, 129, 0.1)';
+                statusText.style.color = 'var(--success)';
             }
+
+            // Mostrar todos los registros del día en formato de lista moderna
+            let htmlRegistros = '';
+            registros.forEach((reg, index) => {
+                const horas = reg.horas_trabajadas ? formatHoursHM(reg.horas_trabajadas) : 'En curso...';
+                htmlRegistros += `
+                    <div class="log-item">
+                        <div style="display: flex; flex-direction: column;">
+                            <span class="log-time">${reg.hora_entrada} - ${reg.hora_salida || '...'}</span>
+                            <span style="font-size: 0.75rem; color: var(--text-secondary);">Turno #${registros.length - index}</span>
+                        </div>
+                        <span class="log-duration">${horas}</span>
+                    </div>
+                `;
+            });
+            
+            if (totalHorasHoy > 0) {
+                htmlRegistros += `
+                    <div class="log-item" style="border-top: 2px solid var(--border); margin-top: 10px; padding-top: 15px;">
+                        <span style="font-weight: 700;">Total del día</span>
+                        <span style="font-weight: 700; color: var(--primary);">${formatHoursHM(totalHorasHoy)}</span>
+                    </div>
+                `;
+            }
+            
+            todayRecordsList.innerHTML = htmlRegistros;
         }
     } catch (error) {
         console.error('Error checking attendance:', error);
@@ -262,7 +260,7 @@ async function renderTable() {
     }
     
     if (monitoresFiltrados.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; padding: 40px; color: var(--text-secondary);">No hay monitores registrados.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 40px; color: var(--text-secondary);">No hay monitores registrados.</td></tr>';
         return;
     }
 
@@ -286,25 +284,102 @@ async function renderTable() {
         const estadoClase = estaActivo ? 'status-active' : 'status-inactive';
         
         let acciones = '';
+        // Botón Ver Detalle (Siempre disponible para Admin o el propio monitor)
+        acciones += '<button class="action-btn" style="background:#e0f2fe;color:#0369a1;" onclick="abrirModalDetalle(' + monitor.id + ')" title="Ver Detalle">👁️ Ver</button>';
+        
         if (puedeEditar) {
-            acciones += '<button class="action-btn btn-edit" onclick="abrirModalEdit(' + monitor.id + ')" title="Editar">✏️ Editar</button>';
+            acciones += ' <button class="action-btn btn-edit" onclick="abrirModalEdit(' + monitor.id + ')" title="Editar">✏️ Editar</button>';
         }
         if (puedeEliminar) {
             acciones += ' <button class="action-btn btn-delete" onclick="deleteMonitor(' + monitor.id + ')" title="Eliminar">🗑️ Eliminar</button>';
         }
+        if (esAdmin) {
+            acciones += ' <button class="action-btn" style="background:#fef3c7;color:#92400e;" onclick="resetPasswordMonitor(' + monitor.id + ',\'' + monitor.nombre.replace(/'/g,"\\'") + '\')" title="Restablecer contraseña">🔑 Reset</button>';
+        }
         
         return '<tr>' +
             '<td>' + monitor.nombre + '</td>' +
-            '<td>' + monitor.cedula + '</td>' +
-            '<td>' + monitor.telefono + '</td>' +
-            '<td>' + monitor.correo + '</td>' +
-            '<td>' + monitor.horario + '</td>' +
-            '<td>' + (monitor.periodo || '2026-1') + '</td>' +
-            '<td>' + formatHoursHM(horasAcumuladas) + ' / ' + horasRequeridas + ' hrs</td>' +
+            '<td class="hide-mobile">' + monitor.cedula + '</td>' +
+            '<td class="hide-mobile">' + formatHoursHM(horasAcumuladas) + ' / ' + horasRequeridas + ' hrs</td>' +
             '<td><span class="status-badge ' + estadoClase + '">' + estadoTexto + '</span></td>' +
-            '<td style="display: flex; gap: 5px;">' + (acciones || '-') + '</td>' +
+            '<td style="display: flex; gap: 5px; flex-wrap: wrap;">' + (acciones || '-') + '</td>' +
         '</tr>';
     }).join('');
+}
+
+async function abrirModalDetalle(id) {
+    const modal = document.getElementById('modalDetalleMonitor');
+    const content = document.getElementById('detalleMonitorContent');
+    if (!modal || !content) return;
+
+    try {
+        const response = await fetch(API_URL + '/monitores/' + id);
+        const monitor = await response.json();
+
+        // Obtener estado de actividad
+        const resp2 = await fetch(API_URL + '/asistencia/activos');
+        const data2 = await resp2.json();
+        const estaActivo = (data2.activos || []).some(a => a.monitor_id === id);
+        const estadoTexto = estaActivo ? 'Activo' : 'Inactivo';
+        const estadoClase = estaActivo ? 'status-active' : 'status-inactive';
+
+        content.innerHTML = `
+            <div style="display: grid; gap: 20px;">
+                <div style="display: flex; flex-direction: column; gap: 5px;">
+                    <span style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase;">Nombre Completo</span>
+                    <span style="font-size: 1.1rem; font-weight: 600;">${monitor.nombre}</span>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div style="display: flex; flex-direction: column; gap: 5px;">
+                        <span style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase;">Cédula</span>
+                        <span>${monitor.cedula}</span>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 5px;">
+                        <span style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase;">Estado Actual</span>
+                        <span><span class="status-badge ${estadoClase}">${estadoTexto}</span></span>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div style="display: flex; flex-direction: column; gap: 5px;">
+                        <span style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase;">Teléfono</span>
+                        <span>${monitor.telefono || 'No registrado'}</span>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 5px;">
+                        <span style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase;">Correo</span>
+                        <span style="word-break: break-all;">${monitor.correo || 'No registrado'}</span>
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 5px;">
+                    <span style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase;">Horario</span>
+                    <span>${monitor.horario || 'No asignado'}</span>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div style="display: flex; flex-direction: column; gap: 5px;">
+                        <span style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase;">Período</span>
+                        <span>${monitor.periodo || '2026-1'}</span>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 5px;">
+                        <span style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; text-transform: uppercase;">Horas Totales</span>
+                        <span style="font-weight: 600; color: var(--primary);">${formatHoursHM(monitor.horas_acumuladas)} / ${monitor.horas_requeridas} hrs</span>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        modal.style.display = 'flex';
+    } catch (error) {
+        console.error('Error al cargar detalle:', error);
+        alert('No se pudo cargar el detalle del monitor');
+    }
+}
+
+function cerrarModalDetalle() {
+    const modal = document.getElementById('modalDetalleMonitor');
+    if (modal) modal.style.display = 'none';
 }
 
 async function updateStats() {
@@ -386,95 +461,56 @@ function setupDashboardSections() {
     
     // Configurar secciones de administrador
     const adminHorasRow = document.getElementById('adminHorasRow');
-    if (adminHorasRow) adminHorasRow.style.display = esAdmin ? 'flex' : 'none';
-
-    const adminHorasExtras = document.getElementById('adminHorasExtras');
-    if (adminHorasExtras && esAdmin) cargarMonitoresSelect();
-
-    const adminRestarHoras = document.getElementById('adminRestarHoras');
-    if (adminRestarHoras && esAdmin) cargarMonitoresSelectRestar();
+    if (adminHorasRow) {
+        adminHorasRow.style.display = esAdmin ? 'block' : 'none';
+        if (esAdmin) cargarMonitoresSelects();
+    }
 
     const adminHistorial = document.getElementById('adminHistorialAsistencia');
     if (adminHistorial) {
         adminHistorial.style.display = esAdmin ? 'block' : 'none';
     }
+
+    const adminCambiarPassword = document.getElementById('adminCambiarPassword');
+    if (adminCambiarPassword) {
+        adminCambiarPassword.style.display = esAdmin ? 'block' : 'none';
+    }
 }
 
-// Cargar monitores en el select para agregar horas extras
-async function cargarMonitoresSelect() {
-    const select = document.getElementById('selectMonitor');
-    if (!select) return;
+// Cargar monitores en los selects de agregar/restar horas
+async function cargarMonitoresSelects() {
+    const selectAgregar = document.getElementById('agregarHorasMonitorSelect');
+    const selectRestar = document.getElementById('restarHorasMonitorSelect');
+    if (!selectAgregar && !selectRestar) return;
     
     try {
         const response = await fetch(API_URL + '/monitores');
         const monitores = await response.json();
         
-        // Limpiar opciones excepto la primera
-        select.innerHTML = '<option value="">-- Seleccionar --</option>';
+        const options = '<option value="">-- Seleccionar Monitor --</option>' + 
+            monitores.map(m => `<option value="${m.id}">${m.nombre} - ${m.cedula} (${formatHoursHM(m.horas_acumuladas)})</option>`).join('');
         
-        monitores.forEach(monitor => {
-            const option = document.createElement('option');
-            option.value = monitor.id;
-            option.textContent = `${monitor.nombre} - ${monitor.cedula} (${formatHoursHM(monitor.horas_acumuladas)})`;
-            select.appendChild(option);
-        });
+        if (selectAgregar) selectAgregar.innerHTML = options;
+        if (selectRestar) selectRestar.innerHTML = options;
     } catch (error) {
-        console.error('Error cargando monitores:', error);
+        console.error('Error cargando monitores para selects:', error);
     }
 }
 
-// Cargar monitores en el select para restar horas extras
-async function cargarMonitoresSelectRestar() {
-    try {
-        const response = await fetch(API_URL + '/monitores');
-        const monitores = await response.json();
-        const select = document.getElementById('selectMonitorRestar');
-        if (!select) return;
-        select.innerHTML = '<option value="">-- Seleccionar --</option>';
-        monitores.forEach(monitor => {
-            const option = document.createElement('option');
-            option.value = monitor.id;
-            option.textContent = `${monitor.nombre} - ${monitor.cedula} (${formatHoursHM(monitor.horas_acumuladas)})`;
-            select.appendChild(option);
-        });
-    } catch (error) {
-        console.error('Error cargando monitores (restar):', error);
-    }
-}
-
-// Agregar horas extras
-async function agregarHorasExtras(event) {
+// Agregar horas (Ajuste manual)
+async function agregarHoras(event) {
     event.preventDefault();
     
-    const monitor_id = document.getElementById('selectMonitor').value;
-    const horasInput = document.getElementById('horasExtrasHoras').value;
-    const minutosInput = document.getElementById('horasExtrasMinutos').value;
-    const concepto = document.getElementById('conceptoHoras').value;
-    const mensajeDiv = document.getElementById('mensajeHoras');
+    const monitor_id = document.getElementById('agregarHorasMonitorSelect').value;
+    const horas = parseFloat(document.getElementById('agregarHorasCantidad').value);
+    const concepto = document.getElementById('agregarHorasMotivo').value;
+    const mensajeDiv = document.getElementById('mensajeAgregarHoras');
 
-    const horasInt = parseInt(horasInput || '0', 10);
-    const minutosInt = parseInt(minutosInput || '0', 10);
-
-    if (!monitor_id || !concepto) {
-        mensajeDiv.innerHTML = '<p style="color: red;">Por favor complete todos los campos</p>';
-        return;
-    }
-    if (isNaN(horasInt) || horasInt < 0) {
-        mensajeDiv.innerHTML = '<p style="color: red;">Horas inválidas</p>';
-        return;
-    }
-    if (isNaN(minutosInt) || minutosInt < 0 || minutosInt > 59) {
-        mensajeDiv.innerHTML = '<p style="color: red;">Minutos inválidos (0 a 59)</p>';
-        return;
-    }
-    if (horasInt === 0 && minutosInt === 0) {
-        mensajeDiv.innerHTML = '<p style="color: red;">Debe ingresar al menos 1 minuto</p>';
+    if (!monitor_id || isNaN(horas) || horas <= 0 || !concepto) {
+        mensajeDiv.innerHTML = '<p style="color: var(--danger); font-weight:600;">⚠️ Por favor complete todos los campos con valores válidos</p>';
         return;
     }
 
-    const totalMin = horasInt * 60 + minutosInt;
-    const horas = totalMin / 60;
-    
     try {
         const response = await fetch(API_URL + '/asistencia/agregar-horas', {
             method: 'POST',
@@ -486,73 +522,36 @@ async function agregarHorasExtras(event) {
             })
         });
         
-        if (!response.ok) {
-            const text = await response.text();
-            let errorMsg = 'Error al agregar horas';
-            try {
-                const errorData = JSON.parse(text);
-                errorMsg = errorData.message || errorMsg;
-            } catch (e) {
-                console.error('Respuesta no JSON:', text);
-            }
-            mensajeDiv.innerHTML = `<p style="color: red;">${errorMsg}</p>`;
-            return;
-        }
-        
         const data = await response.json();
-        
         if (data.success) {
-            mensajeDiv.innerHTML = `<p style="color: green;">${data.message}</p>`;
-            // Limpiar formulario
+            mensajeDiv.innerHTML = `<p style="color: var(--success); font-weight:600;">✅ ${data.message}</p>`;
             document.getElementById('formAgregarHoras').reset();
-            // Recargar select
-            cargarMonitoresSelect();
-            cargarMonitoresSelectRestar();
-            // Recargar tabla
+            cargarMonitoresSelects();
             renderTable();
-            // Actualizar stats
             updateStats();
+            setTimeout(() => mensajeDiv.innerHTML = '', 3000);
         } else {
-            mensajeDiv.innerHTML = `<p style="color: red;">${data.message}</p>`;
+            mensajeDiv.innerHTML = `<p style="color: var(--danger); font-weight:600;">❌ ${data.message}</p>`;
         }
     } catch (error) {
         console.error('Error agregando horas:', error);
-        mensajeDiv.innerHTML = '<p style="color: red;">Error al agregar horas</p>';
+        mensajeDiv.innerHTML = '<p style="color: var(--danger); font-weight:600;">❌ Error de conexión al servidor</p>';
     }
 }
 
-// Restar horas extras
-async function restarHorasExtras(event) {
+// Restar horas (Ajuste manual)
+async function restarHoras(event) {
     event.preventDefault();
 
-    const monitor_id = document.getElementById('selectMonitorRestar').value;
-    const horasInput = document.getElementById('restarHorasHoras').value;
-    const minutosInput = document.getElementById('restarHorasMinutos').value;
-    const concepto = document.getElementById('conceptoRestarHoras').value;
+    const monitor_id = document.getElementById('restarHorasMonitorSelect').value;
+    const horas = parseFloat(document.getElementById('restarHorasCantidad').value);
+    const concepto = document.getElementById('restarHorasMotivo').value;
     const mensajeDiv = document.getElementById('mensajeRestarHoras');
 
-    const horasInt = parseInt(horasInput || '0', 10);
-    const minutosInt = parseInt(minutosInput || '0', 10);
-
-    if (!monitor_id || !concepto) {
-        mensajeDiv.innerHTML = '<p style="color: red;">Por favor complete todos los campos</p>';
+    if (!monitor_id || isNaN(horas) || horas <= 0 || !concepto) {
+        mensajeDiv.innerHTML = '<p style="color: var(--danger); font-weight:600;">⚠️ Por favor complete todos los campos con valores válidos</p>';
         return;
     }
-    if (isNaN(horasInt) || horasInt < 0) {
-        mensajeDiv.innerHTML = '<p style="color: red;">Horas inválidas</p>';
-        return;
-    }
-    if (isNaN(minutosInt) || minutosInt < 0 || minutosInt > 59) {
-        mensajeDiv.innerHTML = '<p style="color: red;">Minutos inválidos (0 a 59)</p>';
-        return;
-    }
-    if (horasInt === 0 && minutosInt === 0) {
-        mensajeDiv.innerHTML = '<p style="color: red;">Debe ingresar al menos 1 minuto</p>';
-        return;
-    }
-
-    const totalMin = horasInt * 60 + minutosInt;
-    const horas = -(totalMin / 60);
 
     try {
         const response = await fetch(API_URL + '/asistencia/agregar-horas', {
@@ -560,37 +559,25 @@ async function restarHorasExtras(event) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 monitor_id: parseInt(monitor_id, 10),
-                horas: horas,
+                horas: -horas,
                 concepto: concepto
             })
         });
         
-        if (!response.ok) {
-            const text = await response.text();
-            let errorMsg = 'Error al restar horas';
-            try {
-                const errorData = JSON.parse(text);
-                errorMsg = errorData.message || errorMsg;
-            } catch (e) {
-                console.error('Respuesta no JSON:', text);
-            }
-            mensajeDiv.innerHTML = `<p style="color: red;">${errorMsg}</p>`;
-            return;
-        }
-        
         const data = await response.json();
         if (data.success) {
-            mensajeDiv.innerHTML = '<p style="color: green;">Horas restadas correctamente</p>';
+            mensajeDiv.innerHTML = `<p style="color: var(--success); font-weight:600;">✅ Horas restadas correctamente</p>`;
             document.getElementById('formRestarHoras').reset();
-            cargarMonitoresSelectRestar();
+            cargarMonitoresSelects();
             renderTable();
             updateStats();
+            setTimeout(() => mensajeDiv.innerHTML = '', 3000);
         } else {
-            mensajeDiv.innerHTML = `<p style="color: red;">${data.message}</p>`;
+            mensajeDiv.innerHTML = `<p style="color: var(--danger); font-weight:600;">❌ ${data.message}</p>`;
         }
     } catch (error) {
         console.error('Error restando horas:', error);
-        mensajeDiv.innerHTML = '<p style="color: red;">Error al restar horas</p>';
+        mensajeDiv.innerHTML = '<p style="color: var(--danger); font-weight:600;">❌ Error de conexión al servidor</p>';
     }
 }
 
@@ -732,3 +719,135 @@ document.addEventListener('click', function(event) {
         cerrarModalEdit();
     }
 });
+
+// ===== CAMBIAR CONTRASEÑA ADMIN =====
+function togglePwd(id, btn) {
+    const input = document.getElementById(id);
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    btn.textContent = show ? '🙈' : '👁';
+}
+
+function toggleFormCambiarPassword() {
+    const body = document.getElementById('formBodyCambiarPassword');
+    const arrow = document.getElementById('toggleArrowCambiarPassword');
+    if (!body || !arrow) return;
+    body.classList.toggle('hidden');
+    arrow.classList.toggle('collapsed');
+    arrow.classList.toggle('expanded');
+
+    if (!body.classList.contains('hidden')) {
+        cargarUsuariosPasswordSelect();
+    }
+}
+
+async function cargarUsuariosPasswordSelect() {
+    const select = document.getElementById('adminPasswordUsuarioSelect');
+    if (!select) return;
+    try {
+        const response = await fetch(API_URL + '/usuarios-todos');
+        const usuarios = await response.json();
+        select.innerHTML = '<option value="">-- Seleccionar --</option>';
+        usuarios.forEach(u => {
+            const option = document.createElement('option');
+            option.value = JSON.stringify({ username: u.username, rol: u.rol });
+            option.textContent = `${u.nombre} (${u.rol === 'admin' ? 'Administrador' : 'Monitor'})`;
+            select.appendChild(option);
+        });
+    } catch (error) {
+        console.error('Error cargando usuarios:', error);
+    }
+}
+
+function onUsuarioPasswordSelectChange() {
+    const val = document.getElementById('adminPasswordUsuarioSelect').value;
+    const currentPwdGroup = document.getElementById('adminPasswordActualGroup');
+    const currentPwdInput = document.getElementById('adminPasswordActual');
+    if (!val) {
+        currentPwdGroup.style.display = 'none';
+        if (currentPwdInput) currentPwdInput.required = false;
+        return;
+    }
+    const destino = JSON.parse(val);
+    if (destino.rol === 'admin') {
+        currentPwdGroup.style.display = 'block';
+        if (currentPwdInput) currentPwdInput.required = true;
+    } else {
+        currentPwdGroup.style.display = 'none';
+        if (currentPwdInput) {
+            currentPwdInput.required = false;
+            currentPwdInput.value = '';
+        }
+    }
+}
+
+async function cambiarPasswordAdmin(event) {
+    event.preventDefault();
+    const usuarioSelectVal = document.getElementById('adminPasswordUsuarioSelect').value;
+    const nueva = document.getElementById('adminPasswordNueva').value;
+    const confirmar = document.getElementById('adminPasswordConfirmar').value;
+    const msg = document.getElementById('mensajeCambiarPassword');
+
+    if (!usuarioSelectVal) {
+        msg.innerHTML = '<p style="color:red;">Por favor seleccione un usuario</p>';
+        return;
+    }
+
+    const destino = JSON.parse(usuarioSelectVal);
+
+    if (nueva !== confirmar) {
+        msg.innerHTML = '<p style="color:red;">Las contraseñas no coinciden</p>';
+        return;
+    }
+    if (nueva.length < 4) {
+        msg.innerHTML = '<p style="color:red;">La contraseña debe tener al menos 4 caracteres</p>';
+        return;
+    }
+    
+    const payload = { 
+        targetUsername: destino.username, 
+        targetRol: destino.rol, 
+        nuevaPassword: nueva 
+    };
+    
+    // Si queremos cambiar la contraseña del admin, necesitamos validar con la actual
+    if (destino.rol === 'admin') {
+        const session = getSession();
+        payload.adminUsername = session.username || session.user;
+        payload.adminPassword = document.getElementById('adminPasswordActual').value;
+    }
+
+    try {
+        const res = await fetch(API_URL + '/admin/cambiar-password-usuario', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.success) {
+            msg.innerHTML = `<p style="color:green;">✅ ${data.message}</p>`;
+            document.getElementById('formCambiarPasswordAdmin').reset();
+        } else {
+            msg.innerHTML = `<p style="color:red;">${data.message}</p>`;
+        }
+    } catch (e) {
+        console.error(e);
+        msg.innerHTML = '<p style="color:red;">Error al cambiar contraseña</p>';
+    }
+}
+
+// ===== RESET CONTRASEÑA MONITOR =====
+async function resetPasswordMonitor(monitorId, nombre) {
+    if (!confirm(`¿Restablecer la contraseña de ${nombre} a su número de cédula?`)) return;
+    try {
+        const res = await fetch(API_URL + '/reset-password-monitor/' + monitorId, { method: 'POST' });
+        const data = await res.json();
+        if (data.success) {
+            alert('✅ ' + data.message);
+        } else {
+            alert('Error: ' + data.message);
+        }
+    } catch (e) {
+        alert('Error al restablecer contraseña');
+    }
+}
