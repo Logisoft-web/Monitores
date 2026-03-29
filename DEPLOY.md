@@ -40,6 +40,11 @@ Abra el archivo `docker-compose.unisangil.yml` que se adjunta y reemplace el blo
 `monitores-api` y la sección `volumes` en su `docker-compose.yml` actual con el
 contenido de ese archivo.
 
+> **IMPORTANTE:** El archivo viene configurado con la contraseña por defecto `Admin2026`. 
+> Una vez que el contenedor se haya ejecutado correctamente por primera vez, se recomienda 
+> **comentar la línea** `- ADMIN_PASSWORD=...` en su `docker-compose.yml` para evitar 
+> que la contraseña se restablezca accidentalmente en futuros despliegues o reinicios.
+
 ### 2. Descargar el código nuevo
 
 ```bash

@@ -52,7 +52,7 @@ services:
       - NODE_ENV=production
       - PORT=3500
       - TZ=America/Bogota
-      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-admin123}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-Admin2026}
       - ALLOWED_ORIGINS=https://lab.unisangil.edu.co
     volumes:
       - monitores-db-data:/app/src
