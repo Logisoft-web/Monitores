@@ -170,13 +170,25 @@ async function initDatabase() {
             )
         `);
 
-        // Insertar usuario admin si no existe
-        const adminExists = db.exec("SELECT id FROM usuarios WHERE username = 'admin'");
+        // Insertar usuario admin si no existe o actualizar si cambió ADMIN_PASSWORD
+        const adminExists = db.exec("SELECT id, password FROM usuarios WHERE username = 'admin'");
+        const adminPasswordEnv = process.env.ADMIN_PASSWORD;
+
         if (adminExists.length === 0 || adminExists[0].values.length === 0) {
-            const adminPassword = process.env.ADMIN_PASSWORD || 'admin123';
-            const hash = await bcrypt.hash(adminPassword, 10);
+            const passwordToUse = adminPasswordEnv || 'admin123';
+            const hash = await bcrypt.hash(passwordToUse, 10);
             db.run('INSERT INTO usuarios (username, password) VALUES (?, ?)', ['admin', hash]);
             console.log('Usuario admin creado');
+        } else if (adminPasswordEnv) {
+            // Si el admin existe y se provee ADMIN_PASSWORD, actualizar para asegurar que sea la correcta
+            const currentHash = adminExists[0].values[0][1];
+            const isSame = await bcrypt.compare(adminPasswordEnv, currentHash);
+            
+            if (!isSame) {
+                const newHash = await bcrypt.hash(adminPasswordEnv, 10);
+                db.run('UPDATE usuarios SET password = ? WHERE username = ?', [newHash, 'admin']);
+                console.log('Contraseña de administrador actualizada desde variable de entorno');
+            }
         }
 
         saveDatabase();
